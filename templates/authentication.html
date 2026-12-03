@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Team Task &amp; Kanban Manager Board — Auth</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body class="auth-container">
+  <h1>Team Task &amp; Kanban Manager Board</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="msg"><strong>{{ category|upper }}:</strong> {{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="grid">
+    <div class="card">
+      <h2>Login</h2>
+      <form action="{{ url_for('auth.login') }}" method="POST">
+        <label for="login_username">Username</label>
+        <input id="login_username" name="username" type="text" required />
+
+        <label for="login_password">Password</label>
+        <input id="login_password" name="password" type="password" required />
+
+        <button type="submit">Sign In</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Sign Up with Google</h2>
+      <form action="{{ url_for('auth.sign_in') }}" method="POST">
+        <label for="google_email">Google Email</label>
+        <input id="google_email" name="google_email" type="email" placeholder="name@gmail.com" required />
+
+        <label for="reg_username">Create Username</label>
+        <input id="reg_username" name="username" type="text" required />
+
+        <label for="reg_password">Create Password</label>
+        <input id="reg_password" name="password" type="password" required />
+
+        <button type="submit">Create Account</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

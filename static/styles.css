@@ -1,0 +1,79 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 860px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.auth-container {
+  max-width: 820px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+.grid {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.card {
+  flex: 1 1 320px;
+  border: 1px solid #ccc;
+  padding: 20px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+}
+
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  box-sizing: border-box;
+}
+
+button {
+  margin-top: 16px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.nav-logout-form {
+  display: inline;
+  margin-left: 10px;
+}
+
+.nav-logout-btn {
+  margin-top: 0;
+  padding: 9px 14px;
+}
+
+.project-item {
+  border: 1px solid #e0e0e0;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.msg {
+  padding: 10px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  background: #eef;
+}
