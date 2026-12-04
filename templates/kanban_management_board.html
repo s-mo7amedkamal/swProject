@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kanban Board</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="brand">Team Task &amp; Kanban</div>
+      <nav class="main-links">
+        <a href="/board/">Projects</a>
+        <a href="/board/">Project Management</a>
+        <a href="/board/">Chats</a>
+        <a href="/board/">Profile</a>
+      </nav>
+    </header>
+
+    <nav class="sub-nav">
+      <a href="/board/">Overview</a>
+      <a href="/board/" class="active">Kanban Board</a>
+      <a href="/tasks/create">Tasks</a>
+      <a href="/board/">Chats</a>
+      <a href="/board/">Team Members</a>
+      <a href="/board/">Profile</a>
+      <a href="/board/">Project Management</a>
+    </nav>
+
+    <main class="container">
+      <div class="board-header">
+        <h1>Kanban Board</h1>
+        <a href="/tasks/create" class="btn-primary">+ Create Task</a>
+      </div>
+
+      <div class="kanban-columns">
+        <section class="kanban-col">
+          <div class="col-header">TO DO ({{ todo_tasks|length }})</div>
+          {% for task in todo_tasks %}
+          <div class="task-card">
+            <div class="task-top">
+              <a href="/tasks/edit/{{ task.task_id }}" class="task-title">{{ task.title }}</a>
+              <form method="POST" action="/board/toggle/{{ task.task_id }}" class="checkbox-form">
+                <input type="checkbox" name="is_completed" {% if task.is_completed %}checked{% endif %} />
+                <button type="submit" class="btn-small">Save</button>
+              </form>
+            </div>
+            <p class="task-desc">{{ task.description }}</p>
+            <p class="task-meta">Assigned: {{ task.assigned_to or "Unassigned" }}</p>
+            <p class="task-meta">Due: {{ task.due_date or "No deadline" }}</p>
+            {% if task.files_enabled %}
+            <p class="task-meta">Files: Allowed</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+
+        <section class="kanban-col">
+          <div class="col-header">IN PROGRESS ({{ in_progress_tasks|length }})</div>
+          {% for task in in_progress_tasks %}
+          <div class="task-card">
+            <div class="task-top">
+              <a href="/tasks/edit/{{ task.task_id }}" class="task-title">{{ task.title }}</a>
+              <form method="POST" action="/board/toggle/{{ task.task_id }}" class="checkbox-form">
+                <input type="checkbox" name="is_completed" {% if task.is_completed %}checked{% endif %} />
+                <button type="submit" class="btn-small">Save</button>
+              </form>
+            </div>
+            <p class="task-desc">{{ task.description }}</p>
+            <p class="task-meta">Assigned: {{ task.assigned_to or "Unassigned" }}</p>
+            <p class="task-meta">Due: {{ task.due_date or "No deadline" }}</p>
+            {% if task.files_enabled %}
+            <p class="task-meta">Files: Allowed</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+
+        <section class="kanban-col">
+          <div class="col-header">DONE ({{ done_tasks|length }})</div>
+          {% for task in done_tasks %}
+          <div class="task-card">
+            <div class="task-top">
+              <a href="/tasks/edit/{{ task.task_id }}" class="task-title">{{ task.title }}</a>
+              <form method="POST" action="/board/toggle/{{ task.task_id }}" class="checkbox-form">
+                <input type="checkbox" name="is_completed" {% if task.is_completed %}checked{% endif %} />
+                <button type="submit" class="btn-small">Save</button>
+              </form>
+            </div>
+            <p class="task-desc">{{ task.description }}</p>
+            <p class="task-meta">Assigned: {{ task.assigned_to or "Unassigned" }}</p>
+            <p class="task-meta">Completed: {{ task.due_date or "No deadline" }}</p>
+            {% if task.files_enabled %}
+            <p class="task-meta">Files: Allowed</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

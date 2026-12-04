@@ -1,0 +1,9 @@
+task_id,title,description,due_date,status,assigned_to,files_enabled,is_completed
+1,Create login wireframe,Design the login and sign up with Google screens.,2026-11-24,To Do,Ali Sherif,1,0
+2,Define database fields,List all tables and columns for the system.,2026-11-26,To Do,Sara Sameh,0,0
+3,Review requirements,Check functional and non-functional requirements in SRS.,2026-11-27,Done,Omar Moursy,0,1
+4,Build project dashboard,Create the workspace home page with project cards.,2026-11-23,In Progress,Sara Sameh,1,0
+5,Implement task assignment,Allow admin to assign tasks to team members.,2026-11-25,In Progress,Ali Sherif,0,0
+6,Setup GitHub repository,Create repository with docs src and tests folders.,2026-11-17,Done,Omar Moursy,0,1
+7,Finalize SRS draft,Complete use cases and data dictionary.,2026-11-18,Done,Sara Sameh,1,1
+8,Create class diagram,Draw MVC classes and relationships.,2026-11-19,Done,Ali Sherif,0,0
