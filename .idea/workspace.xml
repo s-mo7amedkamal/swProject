@@ -4,30 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="Login, sign up, and create project">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/controllers/authentication_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/controllers/authentication_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/controllers/board_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/controllers/board_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/controllers/poject_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/controllers/poject_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/controllers/task_controller.py" beforeDir="false" afterPath="$PROJECT_DIR$/controllers/task_controller.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/file_singleton.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/tasks.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/db.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/board.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/board.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/project.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/project.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/task.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/task.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/team_members.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/team_members.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/models/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/repository_factory.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/repositories/task_repository.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/style.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/static/styles.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/authentication.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/authentication.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/kanban_management_board.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/kanban_management_board.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/project_management.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/project_management.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/task.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/task.html" afterDir="false" />
-    </list>
+    <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="connecting ALI's work with MOHAMED" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -123,7 +100,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796320397356</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="connecting ALI's work with MOHAMED">
+      <option name="closed" value="true" />
+      <created>1796486380268</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1796486380268</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -151,6 +136,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Login, sign up, and create project" />
-    <option name="LAST_COMMIT_MESSAGE" value="Login, sign up, and create project" />
+    <MESSAGE value="connecting ALI's work with MOHAMED" />
+    <option name="LAST_COMMIT_MESSAGE" value="connecting ALI's work with MOHAMED" />
   </component>
 </project>

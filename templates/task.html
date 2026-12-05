@@ -10,19 +10,17 @@
     <header class="top-nav">
       <div class="brand">Team Task &amp; Kanban</div>
       <nav class="main-links">
-        <a href="{{ url_for('project.projects_page') }}">Projects</a>
         <a href="{{ url_for('project.projects_page') }}">Project Management</a>
         <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
         <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}">Tasks</a>
+        {% if session.get('username') %}
+          <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
+          <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
+            <button type="submit" class="nav-logout-btn">Log Out</button>
+          </form>
+        {% endif %}
       </nav>
     </header>
-
-    <nav class="sub-nav">
-      <a href="{{ url_for('project.projects_page') }}">Projects</a>
-      <a href="{{ url_for('project.projects_page') }}">Project Management</a>
-      <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
-      <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}" class="active">Tasks</a>
-    </nav>
 
     <main class="container">
       {% with messages = get_flashed_messages(with_categories=true) %}
