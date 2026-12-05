@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create / Edit Task</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="brand">Team Task &amp; Kanban</div>
+      <nav class="main-links">
+        <a href="/board/">Projects</a>
+        <a href="/board/">Project Management</a>
+        <a href="/board/">Chats</a>
+        <a href="/board/">Profile</a>
+      </nav>
+    </header>
+
+    <nav class="sub-nav">
+      <a href="/board/">Overview</a>
+      <a href="/board/">Kanban Board</a>
+      <a href="/tasks/create" class="active">Tasks</a>
+      <a href="/board/">Chats</a>
+      <a href="/board/">Team Members</a>
+      <a href="/board/">Profile</a>
+      <a href="/board/">Project Management</a>
+    </nav>
+
+    <main class="container">
+      <section class="task-modal">
+        <div class="modal-header">
+          <h2>Create / Edit Task</h2>
+          <a href="/board/" class="close-link">X</a>
+        </div>
+
+        <form method="POST" action="{% if task %}/tasks/edit/{{ task.task_id }}{% else %}/tasks/create{% endif %}">
+          <div class="form-grid">
+            <div class="form-col">
+              <label for="title">Task title</label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="e.g., Create login wireframe"
+                value="{{ task.title if task else '' }}"
+                required
+              />
+
+              <label for="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Add task details, scope, and acceptance notes..."
+              >{{ task.description if task else '' }}</textarea>
+
+              <div class="form-row">
+                <div class="form-half">
+                  <label for="status">Status</label>
+                  <select id="status" name="status">
+                    <option value="To Do" {% if task and task.status == 'To Do' %}selected{% endif %}>To Do</option>
+                    <option value="In Progress" {% if task and task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Done" {% if task and task.status == 'Done' %}selected{% endif %}>Done</option>
+                  </select>
+                </div>
+
+                <div class="form-half">
+                  <label for="due_date">Due date</label>
+                  <input
+                    type="date"
+                    id="due_date"
+                    name="due_date"
+                    value="{{ task.due_date if task else '' }}"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-col">
+              <label for="assigned_to">Assign to team member</label>
+              <select id="assigned_to" name="assigned_to">
+                <option value="">Select a team member</option>
+                {% for member in members %}
+                <option value="{{ member }}" {% if task and task.assigned_to == member %}selected{% endif %}>
+                  {{ member }}
+                </option>
+                {% endfor %}
+              </select>
+
+              <label>Attachments</label>
+              <div class="checkbox-line">
+                <input
+                  type="checkbox"
+                  id="files_enabled"
+                  name="files_enabled"
+                  {% if task and task.files_enabled %}checked{% endif %}
+                />
+                <label for="files_enabled">Allow team members to add files</label>
+              </div>
+
+              <div class="upload-box">
+                <p><strong>Drop files here or choose a file</strong></p>
+                <p class="upload-note">Accepted: images, PDF, TXT, Google Docs, or a folder</p>
+              </div>
+
+              <div class="checkbox-line">
+                <input
+                  type="checkbox"
+                  id="is_completed"
+                  name="is_completed"
+                  {% if task and task.is_completed %}checked{% endif %}
+                />
+                <label for="is_completed">Mark task as complete</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <a href="/board/" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-primary">Save Task</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
