@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -124,6 +125,21 @@
             <button type="submit" class="btn-primary">Save Task</button>
           </div>
         </form>
+
+        <!-- Feature 10: Delete Task -->
+        {% if is_admin and task %}
+          <form
+            method="POST"
+            action="{{ url_for('task.delete_task', task_id=task.task_id) }}"
+            style="margin-top: 12px;"
+            onsubmit="return confirm('Are you sure you want to delete this task?');"
+          >
+            <button type="submit" class="btn-small">
+              Delete Task
+            </button>
+          </form>
+        {% endif %}
+
       </section>
     </main>
 
@@ -133,14 +149,17 @@
         if (statusSelect && statusSelect.dataset.current) {
           statusSelect.value = statusSelect.dataset.current;
         }
+
         const assigneeSelect = document.getElementById("assigned_to");
         if (assigneeSelect && assigneeSelect.dataset.current) {
           assigneeSelect.value = assigneeSelect.dataset.current;
         }
+
         const filesCheckbox = document.getElementById("files_enabled");
         if (filesCheckbox) {
           filesCheckbox.checked = filesCheckbox.dataset.checked === "1";
         }
+
         const completedCheckbox = document.getElementById("is_completed");
         if (completedCheckbox) {
           completedCheckbox.checked = completedCheckbox.dataset.checked === "1";

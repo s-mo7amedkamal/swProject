@@ -1,3 +1,4 @@
+
 from db import execute, query_all, query_one
 
 
@@ -57,7 +58,8 @@ class Task:
     def get_all_by_project(cls, project_id):
         rows = query_all(
             """
-            SELECT task_id, project_id, title, description, due_date, status, assigned_to, files_enabled, is_completed
+            SELECT task_id, project_id, title, description, due_date,
+                   status, assigned_to, files_enabled, is_completed
             FROM dbo.tasks
             WHERE project_id = ?
             ORDER BY task_id ASC
@@ -71,7 +73,8 @@ class Task:
         if project_id is not None:
             row = query_one(
                 """
-                SELECT task_id, project_id, title, description, due_date, status, assigned_to, files_enabled, is_completed
+                SELECT task_id, project_id, title, description, due_date,
+                       status, assigned_to, files_enabled, is_completed
                 FROM dbo.tasks
                 WHERE task_id = ? AND project_id = ?
                 """,
@@ -80,22 +83,53 @@ class Task:
         else:
             row = query_one(
                 """
-                SELECT task_id, project_id, title, description, due_date, status, assigned_to, files_enabled, is_completed
+                SELECT task_id, project_id, title, description, due_date,
+                       status, assigned_to, files_enabled, is_completed
                 FROM dbo.tasks
                 WHERE task_id = ?
                 """,
                 (task_id,),
             )
+
         return cls._from_row(row) if row else None
 
     @classmethod
-    def add_task(cls, project_id, title, description, due_date, status, assigned_to, files_enabled, is_completed):
+    def title_exists(cls, project_id, title):
+        row = query_one(
+            """
+            SELECT TOP 1 task_id
+            FROM dbo.tasks
+            WHERE project_id = ?
+            AND LOWER(LTRIM(RTRIM(title))) = LOWER(?)
+            """,
+            (project_id, title.strip()),
+        )
+
+        return row is not None
+
+    @classmethod
+    def add_task(
+        cls, project_id, title, description, due_date,
+        status, assigned_to, files_enabled, is_completed
+    ):
         if not project_id:
-            raise ValueError("A valid project_id is required to create a task.")
+            raise ValueError("A valid project_id is required.")
+
+        title = (title or "").strip()
+
+        if not title:
+            raise ValueError("Task title is required.")
+
+        if cls.title_exists(project_id, title):
+            raise ValueError(
+                "A task with this name already exists in this project."
+            )
 
         new_id = execute(
             """
-            INSERT INTO dbo.tasks (project_id, title, description, due_date, status, assigned_to, files_enabled, is_completed)
+            INSERT INTO dbo.tasks
+            (project_id, title, description, due_date, status,
+             assigned_to, files_enabled, is_completed)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
@@ -110,6 +144,7 @@ class Task:
             ),
             return_identity=True,
         )
+
         return cls(
             new_id,
             project_id,
@@ -123,11 +158,15 @@ class Task:
         )
 
     @classmethod
-    def update_task(cls, task_id, project_id, title, description, due_date, status, assigned_to, files_enabled, is_completed):
+    def update_task(
+        cls, task_id, project_id, title, description,
+        due_date, status, assigned_to, files_enabled, is_completed
+    ):
         execute(
             """
             UPDATE dbo.tasks
-            SET title = ?, description = ?, due_date = ?, status = ?, assigned_to = ?, files_enabled = ?, is_completed = ?
+            SET title = ?, description = ?, due_date = ?, status = ?,
+                assigned_to = ?, files_enabled = ?, is_completed = ?
             WHERE task_id = ? AND project_id = ?
             """,
             (
@@ -148,18 +187,30 @@ class Task:
         if project_id is not None:
             if is_completed:
                 execute(
-                    "UPDATE dbo.tasks SET is_completed = 1, status = 'Done' WHERE task_id = ? AND project_id = ?",
+                    """
+                    UPDATE dbo.tasks
+                    SET is_completed = 1, status = 'Done'
+                    WHERE task_id = ? AND project_id = ?
+                    """,
                     (task_id, project_id),
                 )
             else:
                 execute(
-                    "UPDATE dbo.tasks SET is_completed = 0 WHERE task_id = ? AND project_id = ?",
+                    """
+                    UPDATE dbo.tasks
+                    SET is_completed = 0
+                    WHERE task_id = ? AND project_id = ?
+                    """,
                     (task_id, project_id),
                 )
         else:
             if is_completed:
                 execute(
-                    "UPDATE dbo.tasks SET is_completed = 1, status = 'Done' WHERE task_id = ?",
+                    """
+                    UPDATE dbo.tasks
+                    SET is_completed = 1, status = 'Done'
+                    WHERE task_id = ?
+                    """,
                     (task_id,),
                 )
             else:
@@ -167,3 +218,18 @@ class Task:
                     "UPDATE dbo.tasks SET is_completed = 0 WHERE task_id = ?",
                     (task_id,),
                 )
+
+    @classmethod
+    def delete_task(cls, task_id, project_id):
+        execute(
+            "DELETE FROM dbo.task_files WHERE task_id = ?",
+            (task_id,),
+        )
+
+        execute(
+            """
+            DELETE FROM dbo.tasks
+            WHERE task_id = ? AND project_id = ?
+            """,
+            (task_id, project_id),
+        )
