@@ -1,3 +1,4 @@
+
 import os
 import pyodbc
 
@@ -33,8 +34,10 @@ def query_one(sql, params=()):
         cursor = conn.cursor()
         cursor.execute(sql, params)
         row = cursor.fetchone()
+
         if not row:
             return None
+
         columns = [col[0] for col in cursor.description]
         return dict(zip(columns, row))
 
@@ -46,22 +49,32 @@ def execute(sql, params=(), return_identity=False):
 
         if return_identity:
             sql_upper = sql.strip().upper()
-            if sql_upper.startswith("INSERT INTO") and "OUTPUT INSERTED." not in sql_upper:
+
+            if sql_upper.startswith("INSERT INTO") and "OUTPUT INSERTED" not in sql_upper:
                 values_idx = sql_upper.find("VALUES")
+
                 if values_idx != -1:
                     sql = f"{sql[:values_idx].rstrip()} OUTPUT INSERTED.* {sql[values_idx:].lstrip()}"
                     cursor.execute(sql, params)
                     row = cursor.fetchone()
+
                     if row and row[0] is not None:
                         new_id = int(row[0])
+
                     conn.commit()
                     return new_id
 
             cursor.execute(sql, params)
-            cursor.execute("SELECT CAST(SCOPE_IDENTITY() AS INT)")
-            identity_row = cursor.fetchone()
+
+            if "OUTPUT INSERTED" in sql_upper:
+                identity_row = cursor.fetchone()
+            else:
+                cursor.execute("SELECT CAST(SCOPE_IDENTITY() AS INT)")
+                identity_row = cursor.fetchone()
+
             if identity_row and identity_row[0] is not None:
                 new_id = int(identity_row[0])
+
         else:
             cursor.execute(sql, params)
 
@@ -112,6 +125,7 @@ def init_db():
         );
         """)
 
+        # Tasks Table - Feature 4 and Feature 10
         cursor.execute("""
         IF OBJECT_ID('dbo.tasks', 'U') IS NULL
         CREATE TABLE dbo.tasks (

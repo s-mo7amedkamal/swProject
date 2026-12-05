@@ -7,6 +7,7 @@ from models.project import Project
 from models.task import Task
 from models.team_members import TeamMember
 
+
 task_bp = Blueprint("task", __name__, url_prefix="/tasks")
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "pdf", "txt", "doc", "docx"}
@@ -69,13 +70,25 @@ def _save_uploaded_files(task_id, user_id, files):
     return saved_count
 
 
+def _is_project_admin(project, user_id):
+    return bool(project and project.get("admin_id") == user_id)
+
+
 def _get_authorized_project(user_id):
-    raw_pid = request.args.get("project_id") or request.form.get("project_id") or session.get("current_project_id")
+    raw_pid = (
+        request.args.get("project_id")
+        or request.form.get("project_id")
+        or session.get("current_project_id")
+    )
+
     if not raw_pid:
         user_projects = Project.list_by_user(user_id)
+
         if not user_projects:
             return None
+
         pid = user_projects[0]["project_id"]
+
     else:
         try:
             pid = int(raw_pid)
@@ -86,11 +99,15 @@ def _get_authorized_project(user_id):
         return None
 
     session["current_project_id"] = pid
+
     return Project.get_by_id(pid)
 
 
+# Feature 4: Create Task and Name It
+
 @task_bp.route("/create", methods=["GET", "POST"])
 def create_task():
+
     if "user_id" not in session:
         flash("Please sign in first.", "error")
         return redirect(url_for("auth.auth_page"))
@@ -98,7 +115,10 @@ def create_task():
     user_id = session["user_id"]
     project = _get_authorized_project(user_id)
     if not project:
-        flash("You must select a valid project you belong to before creating a task.", "error")
+        flash(
+            "You must select a valid project you belong to before creating a task.",
+            "error"
+        )
         return redirect(url_for("project.projects_page"))
 
     if not _is_project_admin(project, user_id):
@@ -108,6 +128,7 @@ def create_task():
     members = TeamMember.list_members_for_project(project["project_id"])
 
     if request.method == "POST":
+
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
         due_date = request.form.get("due_date", "").strip()
@@ -127,18 +148,44 @@ def create_task():
                 is_admin=True,
             )
 
-        Task.add_task(
-            project["project_id"],
-            title,
-            description,
-            due_date,
-            status,
-            assigned_to,
-            files_enabled,
-            is_completed,
+            return render_template(
+                "task.html",
+                project=project,
+                task=None,
+                members=members,
+                task_files=[],
+                is_admin=True
+            )
+
+        try:
+            Task.add_task(
+                project["project_id"],
+                title,
+                description,
+                due_date,
+                status,
+                assigned_to,
+                files_enabled,
+                is_completed,
+            )
+
+        except ValueError as error:
+            flash(str(error), "error")
+
+            return render_template(
+                "task.html",
+                project=project,
+                task=None,
+                members=members,
+                task_files=[],
+                is_admin=True
+            )
+
+        flash("Task created successfully.", "success")
+
+        return redirect(
+            url_for("board.show_board", project_id=project["project_id"])
         )
-        flash("Task created.", "success")
-        return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
     return render_template(
         "task.html",
@@ -150,8 +197,11 @@ def create_task():
     )
 
 
+# Edit Task
+
 @task_bp.route("/edit/<int:task_id>", methods=["GET", "POST"])
 def edit_task(task_id):
+
     if "user_id" not in session:
         flash("Please sign in first.", "error")
         return redirect(url_for("auth.auth_page"))
@@ -203,6 +253,18 @@ def edit_task(task_id):
                 members=members,
                 task_files=task_files,
                 is_admin=True,
+            )
+
+        if not title:
+            flash("Task title is required.", "error")
+
+            return render_template(
+                "task.html",
+                project=project,
+                task=task,
+                members=members,
+                task_files=[],
+                is_admin=True
             )
 
         Task.update_task(

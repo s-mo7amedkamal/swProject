@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -179,10 +180,12 @@
         if (statusSelect && statusSelect.dataset.current) {
           statusSelect.value = statusSelect.dataset.current;
         }
+
         const assigneeSelect = document.getElementById("assigned_to");
         if (assigneeSelect && assigneeSelect.dataset.current) {
           assigneeSelect.value = assigneeSelect.dataset.current;
         }
+
         const filesCheckbox = document.getElementById("files_enabled");
         if (filesCheckbox) {
           filesCheckbox.checked = filesCheckbox.dataset.checked === "1";
