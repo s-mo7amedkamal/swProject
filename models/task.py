@@ -25,3 +25,15 @@ class Task:
     def mark_complete(self):
         self.is_completed = True
         self.status = "Done"
+    def can_add_file(self):
+       return self.files_enabled
+    
+    def is_valid_file(self, filename):
+      allowed_extensions = (".pdf", ".txt", ".png", ".jpg", ".jpeg")
+      return filename.lower().endswith(allowed_extensions)
+
+    class Comment:
+      def __init__(self, comment_id, content, timestamp):
+        self.comment_id = comment_id
+        self.content = content
+        self.timestamp = timestamp
