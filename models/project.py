@@ -21,9 +21,6 @@ class Project:
             return_identity=True,
         )
 
-        if not project_id:
-            return False, "Failed to retrieve new project ID from database.", None
-
         execute(
             """
             INSERT INTO dbo.project_members (project_id, user_id, role)
