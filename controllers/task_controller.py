@@ -308,3 +308,37 @@ def delete_task(task_id):
     flash("Task deleted.", "success")
     return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
+@task_bp.route("/files/delete/<int:file_id>", methods=["POST"])
+def delete_task_file(file_id):
+    if "user_id" not in session:
+        return redirect(url_for("auth.auth_page"))
+
+    rows = query_all(
+        "SELECT task_id, stored_name, uploaded_by FROM dbo.task_files WHERE file_id = ?",
+        (file_id,)
+    )
+
+    if not rows:
+        return redirect(url_for("project.projects_page"))
+
+    file = rows[0]
+    task = Task.get_by_id(file["task_id"])
+    project = Project.get_by_id(task.project_id)
+
+    if file["uploaded_by"] != session["user_id"] and not _is_project_admin(project, session["user_id"]):
+        flash("You cannot delete this file.", "error")
+        return redirect(url_for("task.edit_task", task_id=task.task_id))
+
+    file_path = os.path.join(_get_upload_dir(), file["stored_name"])
+
+    if os.path.exists(file_path):
+        os.remove(file_path)
+
+    execute(
+        "DELETE FROM dbo.task_files WHERE file_id = ?",
+        (file_id,)
+    )
+
+    flash("File deleted successfully.", "success")
+    return redirect(url_for("task.edit_task", task_id=task.task_id))
+
