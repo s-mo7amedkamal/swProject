@@ -2,18 +2,20 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from models.user import User
 
 auth_bp = Blueprint("auth", __name__)
+
+
 @auth_bp.route("/", methods=["GET"])
 @auth_bp.route("/auth", methods=["GET"])
-
 def auth_page():
-    if "user_id" in session:
+    if session.get("user_id"):
         return redirect(url_for("project.projects_page"))
     return render_template("authentication.html")
 
+
 @auth_bp.route("/login", methods=["POST"])
 def login():
-    username = request.form.get("username","")
-    password = request.form.get("password","")
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
 
     user = User.login(username, password)
     if not user:
@@ -22,7 +24,8 @@ def login():
 
     session["user_id"] = user["user_id"]
     session["username"] = user["username"]
-    return redirect(url_for("project.project_page"))
+    return redirect(url_for("project.projects_page"))
+
 
 @auth_bp.route("/register", methods=["POST"])
 def sign_in():
@@ -39,6 +42,7 @@ def sign_in():
     session["username"] = user["username"]
     flash(message, "success")
     return redirect(url_for("project.projects_page"))
+
 
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
