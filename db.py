@@ -54,12 +54,7 @@ def execute(sql, params=(), return_identity=False):
                 values_idx = sql_upper.find("VALUES")
 
                 if values_idx != -1:
-                    sql = (
-                        f"{sql[:values_idx].rstrip()} "
-                        f"OUTPUT INSERTED.* "
-                        f"{sql[values_idx:].lstrip()}"
-                    )
-
+                    sql = f"{sql[:values_idx].rstrip()} OUTPUT INSERTED.* {sql[values_idx:].lstrip()}"
                     cursor.execute(sql, params)
                     row = cursor.fetchone()
 
@@ -148,19 +143,18 @@ def init_db():
         );
         """)
 
-        # Task Files Table - Required for deleting task attachments
         cursor.execute("""
-        IF OBJECT_ID('dbo.task_files', 'U') IS NULL
-        CREATE TABLE dbo.task_files (
-            file_id INT IDENTITY(1,1) PRIMARY KEY,
-            task_id INT NOT NULL,
-            uploaded_by INT NOT NULL,
-            original_name NVARCHAR(255) NOT NULL,
-            stored_name NVARCHAR(255) NOT NULL,
-            uploaded_at DATETIME NOT NULL DEFAULT GETDATE(),
-            CONSTRAINT FK_task_files_tasks FOREIGN KEY (task_id)
-                REFERENCES dbo.tasks(task_id)
-        );
-        """)
+                IF OBJECT_ID('dbo.task_files', 'U') IS NULL
+                CREATE TABLE dbo.task_files (
+                    file_id INT IDENTITY(1,1) PRIMARY KEY,
+                    task_id INT NOT NULL,
+                    uploaded_by INT NOT NULL,
+                    original_name NVARCHAR(255) NOT NULL,
+                    stored_name NVARCHAR(255) NOT NULL,
+                    uploaded_at DATETIME NOT NULL DEFAULT GETDATE(),
+                    CONSTRAINT FK_task_files_tasks FOREIGN KEY (task_id)
+                        REFERENCES dbo.tasks(task_id)
+                );
+                """)
 
         conn.commit()

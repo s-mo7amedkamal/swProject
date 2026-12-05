@@ -31,12 +31,15 @@ def show_board():
         flash("Please sign in first.", "error")
         return redirect(url_for("auth.auth_page"))
 
-    project_id = _resolve_project_id(session["user_id"])
+    user_id = session["user_id"]
+    project_id = _resolve_project_id(user_id)
     if not project_id:
         flash("Create or join a project first to view its Kanban board.", "error")
         return redirect(url_for("project.projects_page"))
 
     project = Project.get_by_id(project_id)
+    is_admin = bool(project and project.get("admin_id") == user_id)
+
     tasks = Task.get_all_by_project(project_id)
     todo_tasks = [t for t in tasks if t.status == "To Do"]
     in_progress_tasks = [t for t in tasks if t.status == "In Progress"]
@@ -45,6 +48,7 @@ def show_board():
     return render_template(
         "kanban_management_board.html",
         project=project,
+        is_admin=is_admin,
         todo_tasks=todo_tasks,
         in_progress_tasks=in_progress_tasks,
         done_tasks=done_tasks,
@@ -57,10 +61,16 @@ def toggle_task(task_id):
         flash("Please sign in first.", "error")
         return redirect(url_for("auth.auth_page"))
 
-    project_id = _resolve_project_id(session["user_id"])
+    user_id = session["user_id"]
+    project_id = _resolve_project_id(user_id)
     if not project_id:
         flash("No active project selected.", "error")
         return redirect(url_for("project.projects_page"))
+
+    project = Project.get_by_id(project_id)
+    if not project or project.get("admin_id") != user_id:
+        flash("Only the project admin can update task completion.", "error")
+        return redirect(url_for("board.show_board", project_id=project_id))
 
     is_completed = "is_completed" in request.form
     Task.toggle_complete(task_id, is_completed, project_id=project_id)

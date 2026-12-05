@@ -1,12 +1,73 @@
-
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
-
+import os
+import uuid
+from flask import Blueprint, current_app, flash, redirect, render_template, request, send_from_directory, session, url_for
+from werkzeug.utils import secure_filename
+from db import execute, query_all
 from models.project import Project
 from models.task import Task
 from models.team_members import TeamMember
 
 
 task_bp = Blueprint("task", __name__, url_prefix="/tasks")
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "pdf", "txt", "doc", "docx"}
+
+
+def _is_project_admin(project, user_id):
+    return bool(project and project.get("admin_id") == user_id)
+
+
+def _get_upload_dir():
+    upload_dir = os.path.join(current_app.root_path, "uploads", "tasks")
+    os.makedirs(upload_dir, exist_ok=True)
+    return upload_dir
+
+
+def _allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def _get_task_files(task_id):
+    return query_all(
+        """
+        SELECT tf.file_id, tf.task_id, tf.original_name, tf.stored_name, tf.uploaded_at, u.username AS uploaded_by_name
+        FROM dbo.task_files tf
+        JOIN dbo.users u ON tf.uploaded_by = u.user_id
+        WHERE tf.task_id = ?
+        ORDER BY tf.file_id DESC
+        """,
+        (task_id,),
+    )
+
+
+def _save_uploaded_files(task_id, user_id, files):
+    saved_count = 0
+    upload_dir = _get_upload_dir()
+
+    for file_storage in files:
+        if not file_storage or not file_storage.filename:
+            continue
+        safe_name = secure_filename(file_storage.filename)
+        if not safe_name:
+            continue
+        if not _allowed_file(safe_name):
+            flash(f"Skipped unsupported file type: {safe_name}", "error")
+            continue
+
+        ext = safe_name.rsplit(".", 1)[1].lower()
+        stored_name = f"{uuid.uuid4().hex}.{ext}"
+        file_storage.save(os.path.join(upload_dir, stored_name))
+
+        execute(
+            """
+            INSERT INTO dbo.task_files (task_id, uploaded_by, original_name, stored_name)
+            VALUES (?, ?, ?, ?)
+            """,
+            (task_id, user_id, safe_name, stored_name),
+        )
+        saved_count += 1
+
+    return saved_count
 
 
 def _is_project_admin(project, user_id):
@@ -52,9 +113,7 @@ def create_task():
         return redirect(url_for("auth.auth_page"))
 
     user_id = session["user_id"]
-
     project = _get_authorized_project(user_id)
-
     if not project:
         flash(
             "You must select a valid project you belong to before creating a task.",
@@ -64,9 +123,7 @@ def create_task():
 
     if not _is_project_admin(project, user_id):
         flash("Only the project admin can create tasks.", "error")
-        return redirect(
-            url_for("board.show_board", project_id=project["project_id"])
-        )
+        return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
     members = TeamMember.list_members_for_project(project["project_id"])
 
@@ -82,6 +139,14 @@ def create_task():
 
         if not title:
             flash("Task title is required.", "error")
+            return render_template(
+                "task.html",
+                project=project,
+                task=None,
+                members=members,
+                task_files=[],
+                is_admin=True,
+            )
 
             return render_template(
                 "task.html",
@@ -128,7 +193,7 @@ def create_task():
         task=None,
         members=members,
         task_files=[],
-        is_admin=True
+        is_admin=True,
     )
 
 
@@ -142,34 +207,53 @@ def edit_task(task_id):
         return redirect(url_for("auth.auth_page"))
 
     user_id = session["user_id"]
-
     task = Task.get_by_id(task_id)
-
     if not task or not Project.user_has_access(task.project_id, user_id):
         flash("Task not found or access denied.", "error")
         return redirect(url_for("project.projects_page"))
 
     project = Project.get_by_id(task.project_id)
-
     is_admin = _is_project_admin(project, user_id)
-
-    if not is_admin:
-        flash("Only the project admin can edit tasks.", "error")
-        return redirect(
-            url_for("board.show_board", project_id=task.project_id)
-        )
-
     members = TeamMember.list_members_for_project(project["project_id"])
+    task_files = _get_task_files(task_id)
 
     if request.method == "POST":
+        uploaded_files = request.files.getlist("task_files")
+        has_files = any(f and f.filename for f in uploaded_files)
 
+        if not is_admin:
+            if not task.files_enabled:
+                flash("File uploads are disabled for this task, and only the admin can edit tasks.", "error")
+                return redirect(url_for("board.show_board", project_id=project["project_id"]))
+
+            if not has_files:
+                flash("Please choose at least one file to upload.", "error")
+                return redirect(url_for("task.edit_task", task_id=task_id))
+
+            saved = _save_uploaded_files(task_id, user_id, uploaded_files)
+            if saved:
+                flash(f"Uploaded {saved} file(s) to task.", "success")
+            return redirect(url_for("task.edit_task", task_id=task_id))
+
+        # Admin path: update task details and optionally upload files
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
         due_date = request.form.get("due_date", "").strip()
         status = request.form.get("status", "To Do")
         assigned_to = request.form.get("assigned_to", "").strip()
         files_enabled = "files_enabled" in request.form
-        is_completed = "is_completed" in request.form
+        is_completed = bool(task.is_completed)
+
+        if not title:
+            flash("Task title is required.", "error")
+            return render_template(
+                "task.html",
+                project=project,
+                task=task,
+                members=members,
+                task_files=task_files,
+                is_admin=True,
+            )
 
         if not title:
             flash("Task title is required.", "error")
@@ -195,51 +279,76 @@ def edit_task(task_id):
             is_completed,
         )
 
-        flash("Task updated successfully.", "success")
+        if has_files:
+            saved = _save_uploaded_files(task_id, user_id, uploaded_files)
+            if saved:
+                flash(f"Task updated and {saved} file(s) uploaded.", "success")
+                return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
-        return redirect(
-            url_for("board.show_board", project_id=project["project_id"])
-        )
+        flash("Task updated.", "success")
+        return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
     return render_template(
         "task.html",
         project=project,
         task=task,
         members=members,
-        task_files=[],
-        is_admin=is_admin
+        task_files=task_files,
+        is_admin=is_admin,
     )
 
 
-# Feature 10: Delete a Certain Task
+@task_bp.route("/files/<stored_name>", methods=["GET"])
+def download_task_file(stored_name):
+    if "user_id" not in session:
+        flash("Please sign in first.", "error")
+        return redirect(url_for("auth.auth_page"))
+
+    safe_stored = secure_filename(stored_name)
+    file_rows = query_all(
+        """
+        SELECT task_id, original_name, stored_name
+        FROM dbo.task_files
+        WHERE stored_name = ?
+        """,
+        (safe_stored,),
+    )
+    if not file_rows:
+        flash("File not found.", "error")
+        return redirect(url_for("project.projects_page"))
+
+    record = file_rows[0]
+    task = Task.get_by_id(record["task_id"])
+    if not task or not Project.user_has_access(task.project_id, session["user_id"]):
+        flash("Access denied.", "error")
+        return redirect(url_for("project.projects_page"))
+
+    return send_from_directory(
+        _get_upload_dir(),
+        record["stored_name"],
+        as_attachment=True,
+        download_name=record["original_name"],
+    )
+
 
 @task_bp.route("/delete/<int:task_id>", methods=["POST"])
 def delete_task(task_id):
-
     if "user_id" not in session:
         flash("Please sign in first.", "error")
         return redirect(url_for("auth.auth_page"))
 
     user_id = session["user_id"]
-
     task = Task.get_by_id(task_id)
-
     if not task or not Project.user_has_access(task.project_id, user_id):
         flash("Task not found or access denied.", "error")
         return redirect(url_for("project.projects_page"))
 
     project = Project.get_by_id(task.project_id)
-
     if not _is_project_admin(project, user_id):
         flash("Only the project admin can delete tasks.", "error")
-        return redirect(
-            url_for("board.show_board", project_id=task.project_id)
-        )
+        return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
-    Task.delete_task(task_id, project["project_id"])
-
-    flash("Task deleted successfully.", "success")
-
-    return redirect(
-        url_for("board.show_board", project_id=project["project_id"])
-    )
+    execute("DELETE FROM dbo.task_files WHERE task_id = ?", (task_id,))
+    Task.delete_task(task_id, project_id=project["project_id"])
+    flash("Task deleted.", "success")
+    return redirect(url_for("board.show_board", project_id=project["project_id"]))
