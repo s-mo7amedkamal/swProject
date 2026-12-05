@@ -3,34 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kanban Board</title>
-    <link rel="stylesheet" href="/static/style.css" />
+    <title>Kanban Board{% if project %} — {{ project.name }}{% endif %}</title>
+    <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
     <header class="top-nav">
       <div class="brand">Team Task &amp; Kanban</div>
       <nav class="main-links">
-        <a href="/board/">Projects</a>
-        <a href="/board/">Project Management</a>
-        <a href="/board/">Chats</a>
-        <a href="/board/">Profile</a>
+        <a href="{{ url_for('project.projects_page') }}">Project Management</a>
+        <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
+        <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}">Tasks</a>
+        {% if session.get('username') %}
+          <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
+          <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
+            <button type="submit" class="nav-logout-btn">Log Out</button>
+          </form>
+        {% endif %}
       </nav>
     </header>
 
-    <nav class="sub-nav">
-      <a href="/board/">Overview</a>
-      <a href="/board/" class="active">Kanban Board</a>
-      <a href="/tasks/create">Tasks</a>
-      <a href="/board/">Chats</a>
-      <a href="/board/">Team Members</a>
-      <a href="/board/">Profile</a>
-      <a href="/board/">Project Management</a>
-    </nav>
-
     <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="msg"><strong>{{ category|upper }}:</strong> {{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
       <div class="board-header">
-        <h1>Kanban Board</h1>
-        <a href="/tasks/create" class="btn-primary">+ Create Task</a>
+        <h1>Kanban Board{% if project %} — {{ project.name }}{% endif %}</h1>
+        <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}" class="btn-primary">+ Create Task</a>
       </div>
 
       <div class="kanban-columns">
@@ -39,8 +42,9 @@
           {% for task in todo_tasks %}
           <div class="task-card">
             <div class="task-top">
-              <a href="/tasks/edit/{{ task.task_id }}" class="task-title">{{ task.title }}</a>
-              <form method="POST" action="/board/toggle/{{ task.task_id }}" class="checkbox-form">
+              <a href="{{ url_for('task.edit_task', task_id=task.task_id) }}" class="task-title">{{ task.title }}</a>
+              <form method="POST" action="{{ url_for('board.toggle_task', task_id=task.task_id) }}" class="checkbox-form">
+                <input type="hidden" name="project_id" value="{{ project.project_id }}" />
                 <input type="checkbox" name="is_completed" {% if task.is_completed %}checked{% endif %} />
                 <button type="submit" class="btn-small">Save</button>
               </form>
@@ -60,8 +64,9 @@
           {% for task in in_progress_tasks %}
           <div class="task-card">
             <div class="task-top">
-              <a href="/tasks/edit/{{ task.task_id }}" class="task-title">{{ task.title }}</a>
-              <form method="POST" action="/board/toggle/{{ task.task_id }}" class="checkbox-form">
+              <a href="{{ url_for('task.edit_task', task_id=task.task_id) }}" class="task-title">{{ task.title }}</a>
+              <form method="POST" action="{{ url_for('board.toggle_task', task_id=task.task_id) }}" class="checkbox-form">
+                <input type="hidden" name="project_id" value="{{ project.project_id }}" />
                 <input type="checkbox" name="is_completed" {% if task.is_completed %}checked{% endif %} />
                 <button type="submit" class="btn-small">Save</button>
               </form>
@@ -81,8 +86,9 @@
           {% for task in done_tasks %}
           <div class="task-card">
             <div class="task-top">
-              <a href="/tasks/edit/{{ task.task_id }}" class="task-title">{{ task.title }}</a>
-              <form method="POST" action="/board/toggle/{{ task.task_id }}" class="checkbox-form">
+              <a href="{{ url_for('task.edit_task', task_id=task.task_id) }}" class="task-title">{{ task.title }}</a>
+              <form method="POST" action="{{ url_for('board.toggle_task', task_id=task.task_id) }}" class="checkbox-form">
+                <input type="hidden" name="project_id" value="{{ project.project_id }}" />
                 <input type="checkbox" name="is_completed" {% if task.is_completed %}checked{% endif %} />
                 <button type="submit" class="btn-small">Save</button>
               </form>
