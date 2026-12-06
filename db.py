@@ -1,4 +1,3 @@
-
 import os
 import pyodbc
 
@@ -156,5 +155,18 @@ def init_db():
                         REFERENCES dbo.tasks(task_id)
                 );
                 """)
+
+
+        cursor.execute("""
+        IF OBJECT_ID('dbo.task_comments', 'U') IS NULL
+        CREATE TABLE dbo.task_comments (
+            comment_id INT IDENTITY(1,1) PRIMARY KEY,
+            task_id INT NOT NULL,
+            content VARCHAR(MAX) NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            FOREIGN KEY (task_id)
+            REFERENCES dbo.tasks(task_id)
+        );
+        """)
 
         conn.commit()

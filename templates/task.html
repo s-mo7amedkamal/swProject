@@ -14,6 +14,7 @@
         <a href="{{ url_for('project.projects_page') }}">Project Management</a>
         <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
         <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}">Tasks</a>
+
         {% if session.get('username') %}
           <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
           <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
@@ -41,6 +42,7 @@
               {{ task.title if task else "Task Details" }}{% if project %} ({{ project.name }}){% endif %}
             {% endif %}
           </h2>
+
           <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}" class="close-link">X</a>
         </div>
 
@@ -129,9 +131,19 @@
 
               {% if is_admin or (task and task.files_enabled) %}
                 <div class="upload-box">
-                  <label for="task_files"><strong>Choose files to attach</strong></label>
-                  <input type="file" id="task_files" name="task_files" multiple />
-                  <p class="upload-note">Accepted: images (PNG, JPG, GIF), PDF, TXT, DOC, DOCX</p>
+                  <p><strong>Drop files here or choose files</strong></p>
+
+                  <input
+                    type="file"
+                    id="task_files"
+                    name="task_files"
+                    accept=".pdf,.txt,.png,.jpg,.jpeg"
+                    multiple
+                  />
+
+                  <p class="upload-note">
+                    Accepted: PDF, TXT, PNG, JPG, JPEG
+                  </p>
                 </div>
               {% endif %}
 
@@ -141,8 +153,19 @@
                   <ul>
                     {% for f in task_files %}
                       <li>
-                        <a href="{{ url_for('task.download_task_file', stored_name=f.stored_name) }}">{{ f.original_name }}</a>
+                        <a href="{{ url_for('task.download_task_file', stored_name=f.stored_name) }}">
+                          {{ f.original_name }}
+                        </a>
+
                         <small>(by {{ f.uploaded_by_name }})</small>
+
+                        <form
+                          method="POST"
+                          action="{{ url_for('task.delete_task_file', file_id=f.file_id) }}"
+                          style="display: inline;"
+                        >
+                          <button type="submit">Delete</button>
+                        </form>
                       </li>
                     {% endfor %}
                   </ul>
@@ -153,6 +176,7 @@
 
           <div class="modal-footer">
             <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}" class="btn-cancel">Back to Board</a>
+
             {% if is_admin %}
               <button type="submit" class="btn-primary">Save Task</button>
             {% elif task and task.files_enabled %}
@@ -160,6 +184,31 @@
             {% endif %}
           </div>
         </form>
+
+        {% if task %}
+          <div class="comments-section">
+            <h3>Comments</h3>
+
+            {% for comment in comments %}
+              <div class="comment">
+                <p>{{ comment.content }}</p>
+                <small>{{ comment.timestamp }}</small>
+              </div>
+            {% endfor %}
+
+            <form method="POST" action="{{ url_for('task.add_comment', task_id=task.task_id) }}">
+              <label for="comment">Add a comment</label>
+              <textarea
+                id="comment"
+                name="content"
+                placeholder="Write your comment..."
+                required
+              ></textarea>
+
+              <button type="submit">Post Comment</button>
+            </form>
+          </div>
+        {% endif %}
 
         {% if is_admin and task %}
           <form

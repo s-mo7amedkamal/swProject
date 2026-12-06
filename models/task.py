@@ -2,6 +2,47 @@
 from db import execute, query_all, query_one
 
 
+class Comment:
+    def __init__(self, comment_id, content, timestamp):
+        self.comment_id = comment_id
+        self.content = content
+        self.timestamp = timestamp
+
+    @classmethod
+    def add_comment(cls, task_id, content):
+        execute(
+            """
+            INSERT INTO dbo.task_comments (task_id, content)
+            VALUES (?, ?)
+            """,
+            (task_id, content),
+        )
+
+    @classmethod
+    def get_by_task(cls, task_id):
+        rows = query_all(
+            """
+            SELECT comment_id, content, created_at
+            FROM dbo.task_comments
+            WHERE task_id = ?
+            ORDER BY comment_id ASC
+            """,
+            (task_id,),
+        )
+
+        comments = []
+        for row in rows:
+            comments.append(
+                cls(
+                    row["comment_id"],
+                    row["content"],
+                    row["created_at"],
+                )
+            )
+
+        return comments
+
+
 class Task:
     def __init__(
         self,
@@ -24,6 +65,13 @@ class Task:
         self.assigned_to = assigned_to or ""
         self.files_enabled = bool(files_enabled)
         self.is_completed = bool(is_completed)
+
+    def can_add_file(self):
+        return self.files_enabled
+
+    def is_valid_file(self, filename):
+        allowed_extensions = (".pdf", ".txt", ".png", ".jpg", ".jpeg")
+        return filename.lower().endswith(allowed_extensions)
 
     def update_status(self, new_status):
         self.status = new_status
@@ -133,28 +181,16 @@ class Task:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                project_id,
-                title,
-                description,
-                due_date,
-                status,
-                assigned_to,
-                1 if files_enabled else 0,
+                project_id, title, description, due_date, status,
+                assigned_to, 1 if files_enabled else 0,
                 1 if is_completed else 0,
             ),
             return_identity=True,
         )
 
         return cls(
-            new_id,
-            project_id,
-            title,
-            description,
-            due_date,
-            status,
-            assigned_to,
-            files_enabled,
-            is_completed,
+            new_id, project_id, title, description, due_date,
+            status, assigned_to, files_enabled, is_completed,
         )
 
     @classmethod
@@ -170,15 +206,10 @@ class Task:
             WHERE task_id = ? AND project_id = ?
             """,
             (
-                title,
-                description,
-                due_date,
-                status,
-                assigned_to,
+                title, description, due_date, status, assigned_to,
                 1 if files_enabled else 0,
                 1 if is_completed else 0,
-                task_id,
-                project_id,
+                task_id, project_id,
             ),
         )
 
