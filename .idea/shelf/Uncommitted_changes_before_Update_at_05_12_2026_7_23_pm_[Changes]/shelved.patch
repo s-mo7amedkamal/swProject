@@ -1,0 +1,18 @@
+Index: app.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import os\r\nfrom flask import Flask, redirect, url_for\r\nfrom db import init_db\r\nfrom controllers.authentication_controller import auth_bp\r\nfrom controllers.poject_controller import project_bp\r\nfrom controllers.board_controller import board_bp\r\nfrom controllers.task_controller import task_bp\r\n\r\n\r\ndef create_app():\r\n    app = Flask(__name__)\r\n    app.secret_key = os.environ.get(\"FLASK_SECRET_KEY\", \"dev-secret-change-in-production\") #to assign session cookies\r\n\r\n    app.register_blueprint(auth_bp)\r\n    app.register_blueprint(project_bp)\r\n    app.register_blueprint(board_bp)\r\n    app.register_blueprint(task_bp)\r\n\r\n    @app.route(\"/\")\r\n    def home():\r\n        return redirect(url_for(\"auth.auth_page\"))\r\n\r\n    init_db()\r\n    return app\r\n\r\n\r\n\r\napp = create_app()\r\n\r\nif __name__ == \"__main__\":\r\n    init_db()\r\n    app.run(debug=True)
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app.py b/app.py
+--- a/app.py	(revision 8d9bdd409881409b60755b1302f8e4579f7d6bd6)
++++ b/app.py	(date 1796491413356)
+@@ -24,7 +24,6 @@
+     return app
+ 
+ 
+-
+ app = create_app()
+ 
+ if __name__ == "__main__":

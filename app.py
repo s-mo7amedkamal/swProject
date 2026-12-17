@@ -9,7 +9,7 @@ from controllers.task_controller import task_bp
 
 def create_app():
     app = Flask(__name__)
-    app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-change-in-production") #to assign session cookies
+    app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-change-in-production")
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(project_bp)
@@ -20,7 +20,11 @@ def create_app():
     def home():
         return redirect(url_for("auth.auth_page"))
 
-    init_db()
+    try:
+        init_db()
+    except Exception as exc:
+        app.logger.warning("MSSQL init_db skipped or failed at import time: %s", exc)
+
     return app
 
 

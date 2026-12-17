@@ -28,6 +28,7 @@ class TeamMember:
         if not clean_email:
             return False, "Please enter a team member email."
 
+        # Verify the requester is an Admin of this project
         admin_check = query_one(
             """
             SELECT 1
