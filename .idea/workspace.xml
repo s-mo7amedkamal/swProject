@@ -4,20 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="Editing Mohamed's work">
-      <change afterPath="$PROJECT_DIR$/controllers/chat_controller.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/controllers/notification_controller.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/models/chat.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/models/notification.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/chat.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/notifications.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/db.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/kanban_management_board.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/kanban_management_board.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/project_management.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/project_management.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/task.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/task.html" afterDir="false" />
-    </list>
+    <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="Editing Mohamed's work" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -34,7 +21,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="master" />
+        <entry key="$PROJECT_DIR$" value="chat_notification_Mohamed" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -79,7 +66,7 @@
     "Python.user.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "chat__notification__Mohamed",
+    "git-widget-placeholder": "master",
     "ignore.virus.scanning.warn.message": "true",
     "settings.editor.selected.configurable": "inlay.hints"
   }
@@ -233,6 +220,7 @@
     <MESSAGE value="Login, sign up, and create project" />
     <MESSAGE value="connecting ALI's work with MOHAMED" />
     <MESSAGE value="Editing Mohamed's work" />
-    <option name="LAST_COMMIT_MESSAGE" value="Editing Mohamed's work" />
+    <MESSAGE value="added chat feature and notifications" />
+    <option name="LAST_COMMIT_MESSAGE" value="added chat feature and notifications" />
   </component>
 </project>
