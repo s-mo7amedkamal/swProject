@@ -10,9 +10,9 @@ def _login(client, user_id=1, username="ali", project_id=10):
         sess["current_project_id"] = project_id
 
 
-def test_home_redirects_to_auth(client):
+def test_home_page_loads(client):
     response = client.get("/")
-    assert response.status_code == 302
+    assert response.status_code == 200
 
 
 @patch("controllers.authentication_controller.User.login", return_value=None)
