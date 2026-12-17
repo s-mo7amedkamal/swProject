@@ -1,4 +1,3 @@
-
 import os
 import uuid
 from flask import Blueprint, current_app, flash, redirect, render_template, request, send_from_directory, session, url_for
@@ -34,21 +33,20 @@ def _get_task_files(task_id):
         (task_id,),
     )
 
-
+#m
 def _save_uploaded_files(task, task_id, user_id, files):
     saved_count = 0
     upload_dir = _get_upload_dir()
 
     for file in files:
         if file and file.filename:
+            original_name = os.path.basename(file.filename)
 
-            filename = file.filename
+            if task.is_valid_file(original_name):
+                ext = original_name.rsplit(".", 1)[1].lower()
+                stored_name = f"{uuid.uuid4()}.{ext}"
 
-            if task.is_valid_file(filename):
-
-                stored_name = str(uuid.uuid4()) + "." + filename.rsplit(".", 1)[1]
-
-                file.save(os.path.join(upload_dir, filename))
+                file.save(os.path.join(upload_dir, stored_name))
 
                 execute(
                     """
@@ -56,16 +54,12 @@ def _save_uploaded_files(task, task_id, user_id, files):
                     (task_id, uploaded_by, original_name, stored_name)
                     VALUES (?, ?, ?, ?)
                     """,
-                    (task_id, user_id, filename, filename),
+                    (task_id, user_id, original_name, stored_name),
                 )
 
                 saved_count += 1
 
     return saved_count
-
-
-def _is_project_admin(project, user_id):
-    return bool(project and project.get("admin_id") == user_id)
 
 
 def _get_authorized_project(user_id):
@@ -97,7 +91,6 @@ def _get_authorized_project(user_id):
     return Project.get_by_id(pid)
 
 
-# Feature 4: Create Task and Name It
 
 @task_bp.route("/create", methods=["GET", "POST"])
 def create_task():
@@ -130,6 +123,8 @@ def create_task():
         assigned_to = request.form.get("assigned_to", "").strip()
         files_enabled = "files_enabled" in request.form
         is_completed = "is_completed" in request.form
+        uploaded_files = request.files.getlist("task_files")
+        has_files = any(f and f.filename for f in uploaded_files)
 
         if not title:
             flash("Task title is required.", "error")
@@ -143,17 +138,8 @@ def create_task():
                 is_admin=True,
             )
 
-            return render_template(
-                "task.html",
-                project=project,
-                task=None,
-                members=members,
-                task_files=[],
-                is_admin=True
-            )
-
         try:
-            Task.add_task(
+            new_task = Task.add_task(
                 project["project_id"],
                 title,
                 description,
@@ -173,8 +159,15 @@ def create_task():
                 task=None,
                 members=members,
                 task_files=[],
-                is_admin=True
+                comments=[],
+                is_admin=True,
             )
+
+        if has_files:
+            saved = _save_uploaded_files(new_task, new_task.task_id, user_id, uploaded_files)
+            if saved:
+                flash(f"Task created and {saved} file(s) uploaded.", "success")
+                return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
         flash("Task created successfully.", "success")
 
@@ -193,7 +186,6 @@ def create_task():
     )
 
 
-# Edit Task
 
 @task_bp.route("/edit/<int:task_id>", methods=["GET", "POST"])
 def edit_task(task_id):
@@ -250,18 +242,6 @@ def edit_task(task_id):
                 task_files=task_files,
                 comments=comments,
                 is_admin=True,
-            )
-
-        if not title:
-            flash("Task title is required.", "error")
-
-            return render_template(
-                "task.html",
-                project=project,
-                task=task,
-                members=members,
-                task_files=[],
-                is_admin=True
             )
 
         Task.update_task(
@@ -347,7 +327,7 @@ def download_task_file(stored_name):
         download_name=record["original_name"],
     )
 
-
+#m
 @task_bp.route("/delete/<int:task_id>", methods=["POST"])
 def delete_task(task_id):
     if "user_id" not in session:
@@ -365,12 +345,22 @@ def delete_task(task_id):
         flash("Only the project admin can delete tasks.", "error")
         return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
+    existing_files = query_all(
+        "SELECT stored_name FROM dbo.task_files WHERE task_id = ?",
+        (task_id,),
+    )
+    upload_dir = _get_upload_dir()
+    for f in existing_files:
+        file_path = os.path.join(upload_dir, secure_filename(f["stored_name"]))
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
     execute("DELETE FROM dbo.task_files WHERE task_id = ?", (task_id,))
     Task.delete_task(task_id, project_id=project["project_id"])
     flash("Task deleted.", "success")
     return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
-
+#m
 @task_bp.route("/files/delete/<int:file_id>", methods=["POST"])
 def delete_task_file(file_id):
     if "user_id" not in session:
@@ -392,7 +382,7 @@ def delete_task_file(file_id):
         flash("You cannot delete this file.", "error")
         return redirect(url_for("task.edit_task", task_id=task.task_id))
 
-    file_path = os.path.join(_get_upload_dir(), file["stored_name"])
+    file_path = os.path.join(_get_upload_dir(), secure_filename(file["stored_name"]))
 
     if os.path.exists(file_path):
         os.remove(file_path)

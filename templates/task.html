@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -146,31 +145,6 @@
                   </p>
                 </div>
               {% endif %}
-
-              {% if task_files %}
-                <div style="margin-top: 12px;">
-                  <strong>Attached Files:</strong>
-                  <ul>
-                    {% for f in task_files %}
-                      <li>
-                        <a href="{{ url_for('task.download_task_file', stored_name=f.stored_name) }}">
-                          {{ f.original_name }}
-                        </a>
-
-                        <small>(by {{ f.uploaded_by_name }})</small>
-
-                        <form
-                          method="POST"
-                          action="{{ url_for('task.delete_task_file', file_id=f.file_id) }}"
-                          style="display: inline;"
-                        >
-                          <button type="submit">Delete</button>
-                        </form>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                </div>
-              {% endif %}
             </div>
           </div>
 
@@ -184,6 +158,31 @@
             {% endif %}
           </div>
         </form>
+
+        {% if task_files %}
+          <div style="margin-top: 16px;">
+            <strong>Attached Files:</strong>
+            <ul>
+              {% for f in task_files %}
+                <li>
+                  <a href="{{ url_for('task.download_task_file', stored_name=f.stored_name) }}">
+                    {{ f.original_name }}
+                  </a>
+
+                  <small>(by {{ f.uploaded_by_name }})</small>
+
+                  <form
+                    method="POST"
+                    action="{{ url_for('task.delete_task_file', file_id=f.file_id) }}"
+                    style="display: inline;"
+                  >
+                    <button type="submit">Delete</button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
 
         {% if task %}
           <div class="comments-section">
