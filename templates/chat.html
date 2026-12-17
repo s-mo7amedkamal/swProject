@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat{% if project %} — {{ project.name }}{% endif %}</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="brand">Team Task &amp; Kanban</div>
+      <nav class="main-links">
+        <a href="{{ url_for('project.projects_page') }}">Project Management</a>
+        <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
+        <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}">Tasks</a>
+        <a href="{{ url_for('chat.chat_page', project_id=project.project_id if project else None) }}">Chat</a>
+        <a href="{{ url_for('notification.notifications_page') }}">
+          Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}
+        </a>
+        {% if session.get('username') %}
+          <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
+          <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
+            <button type="submit" class="nav-logout-btn">Log Out</button>
+          </form>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="msg"><strong>{{ category|upper }}:</strong> {{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="card">
+        <div class="board-header">
+          <h2>Team Chat{% if project %} — {{ project.name }}{% endif %}</h2>
+          {% if projects %}
+            <form method="GET" action="{{ url_for('chat.chat_page') }}" class="form-row">
+              <select name="project_id">
+                {% for p in projects %}
+                  <option value="{{ p.project_id }}" {% if project and p.project_id == project.project_id %}selected{% endif %}>
+                    {{ p.name }}
+                  </option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn-small">Switch</button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if project %}
+          <div style="max-height: 400px; overflow-y: auto; margin-bottom: 16px;">
+            {% if messages %}
+              {% for m in messages %}
+                <div class="task-card">
+                  <div class="task-top">
+                    <strong>{{ m.username }}</strong>
+                    <span class="task-meta">{{ m.created_at }}</span>
+                  </div>
+                  <p class="task-desc">{{ m.content }}</p>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="task-meta">No messages yet. Start the conversation!</p>
+            {% endif %}
+          </div>
+
+          <form method="POST" action="{{ url_for('chat.send_message') }}">
+            <input type="hidden" name="project_id" value="{{ project.project_id }}" />
+            <label for="content">Message</label>
+            <textarea id="content" name="content" rows="3" placeholder="Type your message..." required></textarea>
+            <button type="submit" class="btn-primary">Send Message</button>
+          </form>
+        {% else %}
+          <p class="task-meta">Create or join a project first to use chat.</p>
+        {% endif %}
+      </div>
+    </main>
+  </body>
+</html>

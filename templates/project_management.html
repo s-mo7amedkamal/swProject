@@ -13,6 +13,10 @@
       <a href="{{ url_for('project.projects_page') }}">Project Management</a>
       <a href="{{ url_for('board.show_board') }}">Kanban Board</a>
       <a href="{{ url_for('task.create_task') }}">Tasks</a>
+      <a href="{{ url_for('chat.chat_page') }}">Chat</a>
+      <a href="{{ url_for('notification.notifications_page') }}">
+        Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}
+      </a>
       {% if username %}
         <span>Signed in as <strong>{{ username }}</strong></span>
         <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
@@ -76,6 +80,7 @@
           <div style="margin-top: 10px;">
             <a href="{{ url_for('board.show_board', project_id=p.project_id) }}" class="btn-small">Open Board</a>
             <a href="{{ url_for('task.create_task', project_id=p.project_id) }}" class="btn-small">+ Add Task</a>
+            <a href="{{ url_for('chat.chat_page', project_id=p.project_id) }}" class="btn-small">Open Chat</a>
           </div>
         </div>
       {% endfor %}

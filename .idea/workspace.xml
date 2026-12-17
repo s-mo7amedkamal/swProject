@@ -5,8 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="Editing Mohamed's work">
-      <change afterPath="$PROJECT_DIR$/SRS_design_documentation_Team05_202400973_37pages.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/controllers/chat_controller.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/controllers/notification_controller.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/models/chat.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/models/notification.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/chat.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/notifications.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db.py" beforeDir="false" afterPath="$PROJECT_DIR$/db.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/kanban_management_board.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/kanban_management_board.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/project_management.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/project_management.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/task.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/task.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,8 +26,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="HTML File" />
         <option value="Python Script" />
+        <option value="HTML File" />
       </list>
     </option>
   </component>
@@ -69,7 +79,7 @@
     "Python.user.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "Merging master",
+    "git-widget-placeholder": "chat__notification__Mohamed",
     "ignore.virus.scanning.warn.message": "true",
     "settings.editor.selected.configurable": "inlay.hints"
   }
@@ -185,7 +195,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797522280862</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="Editing Mohamed's work">
+      <option name="closed" value="true" />
+      <created>1797523062837</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1797523062837</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -199,7 +217,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="master" />
+                        <option value="chat_notification_Mohamed" />
                       </list>
                     </value>
                   </entry>

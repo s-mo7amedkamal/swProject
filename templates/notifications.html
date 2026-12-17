@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notifications — Team Task &amp; Kanban</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="brand">Team Task &amp; Kanban</div>
+      <nav class="main-links">
+        <a href="{{ url_for('project.projects_page') }}">Project Management</a>
+        <a href="{{ url_for('board.show_board') }}">Kanban Board</a>
+        <a href="{{ url_for('task.create_task') }}">Tasks</a>
+        <a href="{{ url_for('chat.chat_page') }}">Chat</a>
+        <a href="{{ url_for('notification.notifications_page') }}">
+          Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}
+        </a>
+        {% if session.get('username') %}
+          <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
+          <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
+            <button type="submit" class="nav-logout-btn">Log Out</button>
+          </form>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="msg"><strong>{{ category|upper }}:</strong> {{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="card">
+        <div class="board-header">
+          <h2>Notifications</h2>
+          {% if notifications %}
+            <form method="POST" action="{{ url_for('notification.mark_all_read') }}">
+              <button type="submit" class="btn-small">Mark All Read</button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if notifications %}
+          {% for n in notifications %}
+            <div class="task-card">
+              <div class="task-top">
+                <div>
+                  <p class="task-desc" style="margin: 0;">
+                    {% if not n.is_read %}<strong>[NEW]</strong> {% endif %}{{ n.message }}
+                  </p>
+                  <p class="task-meta">{{ n.created_at }}</p>
+                </div>
+                {% if not n.is_read %}
+                  <form method="POST" action="{{ url_for('notification.mark_read', notification_id=n.notification_id) }}">
+                    <button type="submit" class="btn-small">Mark Read</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="task-meta">You have no notifications.</p>
+        {% endif %}
+      </div>
+    </main>
+  </body>
+</html>
