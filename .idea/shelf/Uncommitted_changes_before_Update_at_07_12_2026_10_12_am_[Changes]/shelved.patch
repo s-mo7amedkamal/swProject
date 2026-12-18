@@ -1,0 +1,88 @@
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"10e46ddd-e115-46cf-b09b-d680c43bff84\" name=\"Changes\" comment=\"Editing Mohamed's work\">\r\n      <change beforePath=\"$PROJECT_DIR$/.idea/workspace.xml\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/.idea/workspace.xml\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/app.py\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/app.py\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/models/project.py\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/models/project.py\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/models/team_members.py\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/models/team_members.py\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"Python Script\" />\r\n        <option value=\"HTML File\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_BRANCH_BY_REPOSITORY\">\r\n      <map>\r\n        <entry key=\"$PROJECT_DIR$\" value=\"master\" />\r\n      </map>\r\n    </option>\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"GitHubPullRequestSearchHistory\">{\r\n  &quot;lastFilter&quot;: {\r\n    &quot;state&quot;: &quot;OPEN&quot;,\r\n    &quot;assignee&quot;: &quot;s-mo7amedkamal&quot;\r\n  }\r\n}</component>\r\n  <component name=\"GithubPullRequestsUISettings\">{\r\n  &quot;selectedUrlAndAccountId&quot;: {\r\n    &quot;url&quot;: &quot;https://github.com/s-mo7amedkamal/swProject.git&quot;,\r\n    &quot;accountId&quot;: &quot;76229bec-9724-4b84-a514-de4b6f0fd276&quot;\r\n  }\r\n}</component>\r\n  <component name=\"ProblemsViewState\">\r\n    <option name=\"selectedTabId\" value=\"CurrentFile\" />\r\n  </component>\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;associatedIndex&quot;: 4\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"3KYNclE5uSr3L4lIvsb41TzuCY6\" />\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\"><![CDATA[{\r\n  \"keyToString\": {\r\n    \"DefaultHtmlFileTemplate\": \"HTML File\",\r\n    \"ModuleVcsDetector.initialDetectionPerformed\": \"true\",\r\n    \"Python.app.executor\": \"Run\",\r\n    \"Python.authentication_controller.executor\": \"Run\",\r\n    \"Python.board.executor\": \"Run\",\r\n    \"Python.board_controller.executor\": \"Run\",\r\n    \"Python.db.executor\": \"Run\",\r\n    \"Python.poject_controller.executor\": \"Run\",\r\n    \"Python.project.executor\": \"Run\",\r\n    \"Python.task.executor\": \"Run\",\r\n    \"Python.task_controller.executor\": \"Run\",\r\n    \"Python.team_members.executor\": \"Run\",\r\n    \"Python.user.executor\": \"Run\",\r\n    \"RunOnceActivity.ShowReadmeOnStart\": \"true\",\r\n    \"RunOnceActivity.git.unshallow\": \"true\",\r\n    \"git-widget-placeholder\": \"master\",\r\n    \"settings.editor.selected.configurable\": \"inlay.hints\"\r\n  }\r\n}]]></component>\r\n  <component name=\"SharedIndexes\">\r\n    <attachedChunks>\r\n      <set>\r\n        <option value=\"bundled-python-sdk-2ee2454479a3-9cdd278e9d02-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-251.25410.122\" />\r\n      </set>\r\n    </attachedChunks>\r\n  </component>\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"10e46ddd-e115-46cf-b09b-d680c43bff84\" name=\"Changes\" comment=\"\" />\r\n      <created>1791730622542</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1791730622542</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"Login, sign up, and create project\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796320216609</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796320216609</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"Login, sign up, and create project\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796320397356</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796320397356</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"connecting ALI's work with MOHAMED\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796486380268</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796486380268</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00004\" summary=\"connecting ALI's work with MOHAMED\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796486722656</created>\r\n      <option name=\"number\" value=\"00004\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00004\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796486722656</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00005\" summary=\"connecting ALI's work with MOHAMED\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796488394439</created>\r\n      <option name=\"number\" value=\"00005\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00005\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796488394439</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00006\" summary=\"connecting ALI's work with MOHAMED\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796489306944</created>\r\n      <option name=\"number\" value=\"00006\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00006\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796489306944</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00007\" summary=\"connecting ALI's work with MOHAMED\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796491311911</created>\r\n      <option name=\"number\" value=\"00007\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00007\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796491311911</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00008\" summary=\"Editing Mohamed's work\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796491390879</created>\r\n      <option name=\"number\" value=\"00008\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00008\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796491390879</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"9\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State>\r\n              <option name=\"FILTERS\">\r\n                <map>\r\n                  <entry key=\"branch\">\r\n                    <value>\r\n                      <list>\r\n                        <option value=\"master\" />\r\n                      </list>\r\n                    </value>\r\n                  </entry>\r\n                </map>\r\n              </option>\r\n            </State>\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"Login, sign up, and create project\" />\r\n    <MESSAGE value=\"connecting ALI's work with MOHAMED\" />\r\n    <MESSAGE value=\"Editing Mohamed's work\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"Editing Mohamed's work\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision 68882f9f195c0b9faaa3ff8b736105f05de8d00c)
++++ b/.idea/workspace.xml	(date 1796508724470)
+@@ -4,11 +4,8 @@
+     <option name="autoReloadType" value="SELECTIVE" />
+   </component>
+   <component name="ChangeListManager">
+-    <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="Editing Mohamed's work">
++    <list default="true" id="10e46ddd-e115-46cf-b09b-d680c43bff84" name="Changes" comment="">
+       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/models/project.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/project.py" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/models/team_members.py" beforeDir="false" afterPath="$PROJECT_DIR$/models/team_members.py" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+@@ -54,27 +51,27 @@
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+-  <component name="PropertiesComponent"><![CDATA[{
+-  "keyToString": {
+-    "DefaultHtmlFileTemplate": "HTML File",
+-    "ModuleVcsDetector.initialDetectionPerformed": "true",
+-    "Python.app.executor": "Run",
+-    "Python.authentication_controller.executor": "Run",
+-    "Python.board.executor": "Run",
+-    "Python.board_controller.executor": "Run",
+-    "Python.db.executor": "Run",
+-    "Python.poject_controller.executor": "Run",
+-    "Python.project.executor": "Run",
+-    "Python.task.executor": "Run",
+-    "Python.task_controller.executor": "Run",
+-    "Python.team_members.executor": "Run",
+-    "Python.user.executor": "Run",
+-    "RunOnceActivity.ShowReadmeOnStart": "true",
+-    "RunOnceActivity.git.unshallow": "true",
+-    "git-widget-placeholder": "master",
+-    "settings.editor.selected.configurable": "inlay.hints"
++  <component name="PropertiesComponent">{
++  &quot;keyToString&quot;: {
++    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
++    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
++    &quot;Python.app.executor&quot;: &quot;Run&quot;,
++    &quot;Python.authentication_controller.executor&quot;: &quot;Run&quot;,
++    &quot;Python.board.executor&quot;: &quot;Run&quot;,
++    &quot;Python.board_controller.executor&quot;: &quot;Run&quot;,
++    &quot;Python.db.executor&quot;: &quot;Run&quot;,
++    &quot;Python.poject_controller.executor&quot;: &quot;Run&quot;,
++    &quot;Python.project.executor&quot;: &quot;Run&quot;,
++    &quot;Python.task.executor&quot;: &quot;Run&quot;,
++    &quot;Python.task_controller.executor&quot;: &quot;Run&quot;,
++    &quot;Python.team_members.executor&quot;: &quot;Run&quot;,
++    &quot;Python.user.executor&quot;: &quot;Run&quot;,
++    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
++    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
++    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
++    &quot;settings.editor.selected.configurable&quot;: &quot;inlay.hints&quot;
+   }
+-}]]></component>
++}</component>
+   <component name="SharedIndexes">
+     <attachedChunks>
+       <set>
+@@ -154,7 +151,15 @@
+       <option name="project" value="LOCAL" />
+       <updated>1796491390879</updated>
+     </task>
+-    <option name="localTasksCounter" value="9" />
++    <task id="LOCAL-00009" summary="Editing Mohamed's work">
++      <option name="closed" value="true" />
++      <created>1796505752391</created>
++      <option name="number" value="00009" />
++      <option name="presentableId" value="LOCAL-00009" />
++      <option name="project" value="LOCAL" />
++      <updated>1796505752391</updated>
++    </task>
++    <option name="localTasksCounter" value="10" />
+     <servers />
+   </component>
+   <component name="Vcs.Log.Tabs.Properties">

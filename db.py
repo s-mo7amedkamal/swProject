@@ -1,4 +1,3 @@
-
 import os
 import pyodbc
 
@@ -125,7 +124,6 @@ def init_db():
         );
         """)
 
-        # Tasks Table - Feature 4 and Feature 10
         cursor.execute("""
         IF OBJECT_ID('dbo.tasks', 'U') IS NULL
         CREATE TABLE dbo.tasks (
@@ -144,17 +142,57 @@ def init_db():
         """)
 
         cursor.execute("""
-                IF OBJECT_ID('dbo.task_files', 'U') IS NULL
-                CREATE TABLE dbo.task_files (
-                    file_id INT IDENTITY(1,1) PRIMARY KEY,
-                    task_id INT NOT NULL,
-                    uploaded_by INT NOT NULL,
-                    original_name NVARCHAR(255) NOT NULL,
-                    stored_name NVARCHAR(255) NOT NULL,
-                    uploaded_at DATETIME NOT NULL DEFAULT GETDATE(),
-                    CONSTRAINT FK_task_files_tasks FOREIGN KEY (task_id)
-                        REFERENCES dbo.tasks(task_id)
-                );
-                """)
+        IF OBJECT_ID('dbo.task_files', 'U') IS NULL
+        CREATE TABLE dbo.task_files (
+            file_id INT IDENTITY(1,1) PRIMARY KEY,
+            task_id INT NOT NULL,
+            uploaded_by INT NOT NULL,
+            original_name NVARCHAR(255) NOT NULL,
+            stored_name NVARCHAR(255) NOT NULL,
+            uploaded_at DATETIME NOT NULL DEFAULT GETDATE(),
+            CONSTRAINT FK_task_files_tasks FOREIGN KEY (task_id)
+                REFERENCES dbo.tasks(task_id)
+        );
+        """)
+
+        cursor.execute("""
+        IF OBJECT_ID('dbo.task_comments', 'U') IS NULL
+        CREATE TABLE dbo.task_comments (
+            comment_id INT IDENTITY(1,1) PRIMARY KEY,
+            task_id INT NOT NULL,
+            content VARCHAR(MAX) NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            FOREIGN KEY (task_id)
+            REFERENCES dbo.tasks(task_id)
+        );
+        """)
+
+        cursor.execute("""
+        IF OBJECT_ID('dbo.chat_messages', 'U') IS NULL
+        CREATE TABLE dbo.chat_messages (
+            message_id INT IDENTITY(1,1) PRIMARY KEY,
+            project_id INT NOT NULL,
+            user_id INT NOT NULL,
+            content NVARCHAR(MAX) NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            CONSTRAINT FK_chat_messages_projects FOREIGN KEY (project_id)
+                REFERENCES dbo.projects(project_id),
+            CONSTRAINT FK_chat_messages_users FOREIGN KEY (user_id)
+                REFERENCES dbo.users(user_id)
+        );
+        """)
+
+        cursor.execute("""
+        IF OBJECT_ID('dbo.notifications', 'U') IS NULL
+        CREATE TABLE dbo.notifications (
+            notification_id INT IDENTITY(1,1) PRIMARY KEY,
+            user_id INT NOT NULL,
+            message NVARCHAR(500) NOT NULL,
+            is_read BIT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL DEFAULT GETDATE(),
+            CONSTRAINT FK_notifications_users FOREIGN KEY (user_id)
+                REFERENCES dbo.users(user_id)
+        );
+        """)
 
         conn.commit()

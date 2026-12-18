@@ -1,6 +1,7 @@
 
 import os
-from flask import Flask, redirect, url_for, session
+from flask import Flask, redirect, session, url_for
+from config import config_map
 from db import init_db
 
 from controllers.authentication_controller import auth_bp
@@ -9,17 +10,17 @@ from controllers.board_controller import board_bp
 from controllers.task_controller import task_bp
 from controllers.chat_controller import chat_bp
 from controllers.notification_controller import notification_bp
-
 from models.notification import Notification
 
 
-def create_app():
-    app = Flask(__name__)
+def create_app(config_name=None):
+    if config_name is None:
+        config_name = os.environ.get("FLASK_ENV", "development")
 
-    app.secret_key = os.environ.get(
-        "FLASK_SECRET_KEY",
-        "dev-secret-change-in-production"
-    )
+    app = Flask(__name__)
+    cfg = config_map.get(config_name, config_map["development"])
+    app.config.from_object(cfg)
+    app.secret_key = app.config["SECRET_KEY"]
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(project_bp)
@@ -31,36 +32,27 @@ def create_app():
     @app.context_processor
     def inject_unread_notifications():
         user_id = session.get("user_id")
-
         if not user_id:
             return {"unread_notifications": 0}
-
         try:
-            return {
-                "unread_notifications": Notification.count_unread(user_id)
-            }
-        except Exception as exc:
-            app.logger.warning(
-                "Could not load unread notifications: %s", exc
-            )
+            return {"unread_notifications": Notification.count_unread(user_id)}
+        except Exception:
             return {"unread_notifications": 0}
 
     @app.route("/")
     def home():
         return redirect(url_for("auth.auth_page"))
 
-    try:
-        init_db()
-    except Exception as exc:
-        app.logger.warning(
-            "MSSQL init_db skipped or failed at import time: %s", exc
-        )
+    if not app.config.get("TESTING"):
+        try:
+            init_db()
+        except Exception as exc:
+            app.logger.warning("MSSQL init_db skipped or failed at import time: %s", exc)
 
     return app
 
 
 app = create_app()
 
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=app.config["DEBUG"])
