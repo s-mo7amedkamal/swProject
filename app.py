@@ -1,7 +1,9 @@
+
 import os
 from flask import Flask, redirect, session, url_for
 from config import config_map
 from db import init_db
+
 from controllers.authentication_controller import auth_bp
 from controllers.poject_controller import project_bp
 from controllers.board_controller import board_bp
@@ -53,5 +55,4 @@ def create_app(config_name=None):
 app = create_app()
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=app.config["DEBUG"])
