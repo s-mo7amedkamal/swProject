@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,Login,HTTPError('500 Server Error: INTERNAL SERVER ERROR for url: Login'),1,2026-12-18T18:35:58Z,2026-12-18T18:35:58Z
