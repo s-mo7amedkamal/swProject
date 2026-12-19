@@ -23,7 +23,7 @@ class Notification:
             """
             SELECT t.task_id, t.title
             FROM dbo.tasks t
-            JOIN dbo.user u
+            JOIN dbo.users u
                 ON LTRIM(RTRIM(t.assigned_to)) = LTRIM(RTRIM(u.username))
             WHERE u.user_id = ?
               AND CAST(t.due_date AS DATE) = CAST(GETDATE() AS DATE)
