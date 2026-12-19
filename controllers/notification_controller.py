@@ -4,6 +4,7 @@ from models.notification import Notification
 notification_bp = Blueprint("notification", __name__, url_prefix="/notifications")
 
 
+
 @notification_bp.route("/", methods=["GET"])
 def notifications_page():
     if "user_id" not in session:
@@ -11,12 +12,16 @@ def notifications_page():
         return redirect(url_for("auth.auth_page"))
 
     user_id = session["user_id"]
+
+    Notification.create_due_today_reminders(user_id)
+
     notifications = Notification.get_for_user(user_id)
 
     return render_template(
         "notifications.html",
         notifications=notifications,
     )
+
 
 
 @notification_bp.route("/read/<int:notification_id>", methods=["POST"])

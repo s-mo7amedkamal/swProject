@@ -20,15 +20,17 @@ def _get_upload_dir():
     os.makedirs(upload_dir, exist_ok=True)
     return upload_dir
 
-
-def _get_task_files(task_id):
+#om
+def get_task_files(task_id):
     return query_all(
         """
-        SELECT tf.file_id, tf.task_id, tf.original_name, tf.stored_name, tf.uploaded_at, u.username AS uploaded_by_name
+        SELECT tf.file_id, tf.task_id, tf.original_name,
+               tf.stored_name, tf.uploaded_at,
+               tf.uploaded_by,
+               u.username AS uploaded_by_name
         FROM dbo.task_files tf
-        JOIN dbo.users u ON tf.uploaded_by = u.user_id
+        JOIN dbo.user_account u ON tf.uploaded_by = u.user_id
         WHERE tf.task_id = ?
-        ORDER BY tf.file_id DESC
         """,
         (task_id,),
     )
@@ -233,16 +235,17 @@ def edit_task(task_id):
         is_completed = bool(task.is_completed)
 
         if not title:
-            flash("Task title is required.", "error")
-            return render_template(
-                "task.html",
-                project=project,
-                task=task,
-                members=members,
-                task_files=task_files,
-                comments=comments,
-                is_admin=True,
-            )
+           flash("Task title is required.", "error")
+           return render_template(
+              "task.html",
+              project=project,
+              task=task,
+              members=members,
+              task_files=task_files,
+              comments=comments,
+              is_admin=True,
+              current_user_id=user_id,
+    )
 
         Task.update_task(
             task_id,
@@ -266,14 +269,15 @@ def edit_task(task_id):
         return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
     return render_template(
-        "task.html",
-        project=project,
-        task=task,
-        members=members,
-        task_files=task_files,
-        comments=comments,
-        is_admin=is_admin,
-    )
+    "task.html",
+    project=project,
+    task=task,
+    members=members,
+    task_files=task_files,
+    comments=comments,
+    is_admin=is_admin,
+    current_user_id=user_id,
+)
 
 
 @task_bp.route("/comment/<int:task_id>", methods=["POST"])
@@ -360,14 +364,20 @@ def delete_task(task_id):
     flash("Task deleted.", "success")
     return redirect(url_for("board.show_board", project_id=project["project_id"]))
 
-#m
+#om
 @task_bp.route("/files/delete/<int:file_id>", methods=["POST"])
 def delete_task_file(file_id):
     if "user_id" not in session:
         return redirect(url_for("auth.auth_page"))
 
+    user_id = session["user_id"]
+
     rows = query_all(
-        "SELECT task_id, stored_name, uploaded_by FROM dbo.task_files WHERE file_id = ?",
+        """
+        SELECT task_id, stored_name, uploaded_by
+        FROM dbo.task_files
+        WHERE file_id = ?
+        """,
         (file_id,)
     )
 
@@ -378,11 +388,14 @@ def delete_task_file(file_id):
     task = Task.get_by_id(file["task_id"])
     project = Project.get_by_id(task.project_id)
 
-    if file["uploaded_by"] != session["user_id"] and not _is_project_admin(project, session["user_id"]):
+    if file["uploaded_by"] != user_id and not _is_project_admin(project, user_id):
         flash("You cannot delete this file.", "error")
         return redirect(url_for("task.edit_task", task_id=task.task_id))
 
-    file_path = os.path.join(_get_upload_dir(), secure_filename(file["stored_name"]))
+    file_path = os.path.join(
+        _get_upload_dir(),
+        secure_filename(file["stored_name"])
+    )
 
     if os.path.exists(file_path):
         os.remove(file_path)
@@ -393,4 +406,5 @@ def delete_task_file(file_id):
     )
 
     flash("File deleted successfully.", "success")
+
     return redirect(url_for("task.edit_task", task_id=task.task_id))
