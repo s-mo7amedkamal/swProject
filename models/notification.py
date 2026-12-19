@@ -18,6 +18,40 @@ class Notification:
         )
 
     @staticmethod
+    def create_due_today_reminders(user_id):
+        tasks = query_all(
+            """
+            SELECT t.task_id, t.title
+            FROM dbo.tasks t
+            JOIN dbo.user u
+                ON LTRIM(RTRIM(t.assigned_to)) = LTRIM(RTRIM(u.username))
+            WHERE u.user_id = ?
+              AND CAST(t.due_date AS DATE) = CAST(GETDATE() AS DATE)
+              AND ISNULL(t.is_completed, 0) = 0
+              AND t.status <> 'Done'
+            """,
+            (user_id,),
+        )
+
+        for task in tasks:
+            message = (
+                f"Reminder: Task #{task['task_id']} - "
+                f"{task['title']} is due today."
+            )
+
+            existing = query_one(
+                """
+                SELECT notification_id
+                FROM dbo.notifications
+                WHERE user_id = ? AND message = ?
+                """,
+                (user_id, message),
+            )
+
+            if not existing:
+                Notification.create(user_id, message)
+
+    @staticmethod
     def get_for_user(user_id):
         return query_all(
             """

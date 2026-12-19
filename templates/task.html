@@ -1,248 +1,234 @@
+
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% if is_admin %}Create / Edit Task{% else %}Task Details{% endif %}{% if project %} — {{ project.name }}{% endif %}</title>
     <link rel="stylesheet" href="/static/styles.css" />
-  </head>
-  <body>
+</head>
+<body>
     <header class="top-nav">
-      <div class="brand">Team Task &amp; Kanban</div>
-      <nav class="main-links">
-        <a href="{{ url_for('project.projects_page') }}">Project Management</a>
-        <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
-        <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}">Tasks</a>
-        <a href="{{ url_for('chat.chat_page', project_id=project.project_id if project else None) }}">Chat</a>
-        <a href="{{ url_for('notification.notifications_page') }}">
-          Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}
-        </a>
+        <div class="brand">Team Task &amp; Kanban</div>
+        <nav class="main-links">
+            <a href="{{ url_for('project.projects_page') }}">Project Management</a>
+            <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}">Kanban Board</a>
+            <a href="{{ url_for('task.create_task', project_id=project.project_id if project else None) }}">Tasks</a>
+            <a href="{{ url_for('chat.chat_page', project_id=project.project_id if project else None) }}">Chat</a>
+            <a href="{{ url_for('notification.notifications_page') }}">
+                Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}
+            </a>
 
-        {% if session.get('username') %}
-          <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
-          <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
-            <button type="submit" class="nav-logout-btn">Log Out</button>
-          </form>
-        {% endif %}
-      </nav>
+            {% if session.get('username') %}
+            <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
+            <form action="{{ url_for('auth.logout') }}" method="POST" class="nav-logout-form">
+                <button type="submit" class="nav-logout-btn">Log Out</button>
+            </form>
+            {% endif %}
+        </nav>
     </header>
 
     <main class="container">
-      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-          {% for category, msg in messages %}
-            <div class="msg"><strong>{{ category|upper }}:</strong> {{ msg }}</div>
-          {% endfor %}
+        {% for category, msg in messages %}
+        <div class="msg"><strong>{{ category|upper }}:</strong> {{ msg }}</div>
+        {% endfor %}
         {% endif %}
-      {% endwith %}
+        {% endwith %}
 
-      <section class="task-modal">
-        <div class="modal-header">
-          <h2>
-            {% if is_admin %}
-              Create / Edit Task{% if project %} ({{ project.name }}){% endif %}
-            {% else %}
-              {{ task.title if task else "Task Details" }}{% if project %} ({{ project.name }}){% endif %}
-            {% endif %}
-          </h2>
+        <section class="task-modal">
+            <div class="modal-header">
+                <h2>
+                    {% if is_admin %}
+                    Create / Edit Task{% if project %} ({{ project.name }}){% endif %}
+                    {% else %}
+                    {{ task.title if task else "Task Details" }}{% if project %} ({{ project.name }}){% endif %}
+                    {% endif %}
+                </h2>
 
-          <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}" class="close-link">X</a>
-        </div>
-
-        <form
-          method="POST"
-          enctype="multipart/form-data"
-          action="{% if task %}{{ url_for('task.edit_task', task_id=task.task_id) }}{% else %}{{ url_for('task.create_task') }}{% endif %}"
-        >
-          <input type="hidden" name="project_id" value="{{ project.project_id if project else '' }}" />
-
-          <div class="form-grid">
-            <div class="form-col">
-              {% if is_admin %}
-                <label for="title">Task title</label>
-                <input
-                  type="text"
-                  id="title"
-                  name="title"
-                  placeholder="e.g., Create login wireframe"
-                  value="{{ task.title if task else '' }}"
-                  required
-                />
-
-                <label for="description">Description</label>
-                <textarea
-                  id="description"
-                  name="description"
-                  rows="4"
-                  placeholder="Add task details, scope, and acceptance notes..."
-                >{{ task.description if task else '' }}</textarea>
-
-                <div class="form-row">
-                  <div class="form-half">
-                    <label for="status">Status</label>
-                    <select id="status" name="status" data-current="{{ task.status if task else 'To Do' }}">
-                      <option value="To Do">To Do</option>
-                      <option value="In Progress">In Progress</option>
-                      <option value="Done">Done</option>
-                    </select>
-                  </div>
-
-                  <div class="form-half">
-                    <label for="due_date">Due date</label>
-                    <input
-                      type="date"
-                      id="due_date"
-                      name="due_date"
-                      value="{{ task.due_date if task else '' }}"
-                    />
-                  </div>
-                </div>
-              {% else %}
-                <p><strong>Description:</strong> {{ task.description or "No description provided." }}</p>
-                <p class="task-meta"><strong>Status:</strong> {{ task.status }}</p>
-                <p class="task-meta"><strong>Due Date:</strong> {{ task.due_date or "No deadline" }}</p>
-              {% endif %}
+                <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}" class="close-link">X</a>
             </div>
 
-            <div class="form-col">
-              {% if is_admin %}
-                <label for="assigned_to">Assign to team member</label>
-                <select id="assigned_to" name="assigned_to" data-current="{{ task.assigned_to if task else '' }}">
-                  <option value="">Unassigned</option>
-                  {% for member in members %}
-                    <option value="{{ member.username }}">{{ member.username }} ({{ member.google_email }})</option>
-                  {% endfor %}
-                </select>
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  action="{% if task %}{{ url_for('task.edit_task', task_id=task.task_id) }}{% else %}{{ url_for('task.create_task') }}{% endif %}">
+                <input type="hidden" name="project_id" value="{{ project.project_id if project else '' }}" />
 
-                <label>Attachments</label>
-                <div class="checkbox-line">
-                  <input
-                    type="checkbox"
-                    id="files_enabled"
-                    name="files_enabled"
-                    data-checked="{{ '1' if task and task.files_enabled else '0' }}"
-                  />
-                  <label for="files_enabled">Allow team members to add files</label>
+                <div class="form-grid">
+                    <div class="form-col">
+                        {% if is_admin %}
+                        <label for="title">Task title</label>
+                        <input type="text"
+                               id="title"
+                               name="title"
+                               placeholder="e.g., Create login wireframe"
+                               value="{{ task.title if task else '' }}"
+                               required />
+
+                        <label for="description">Description</label>
+                        <textarea id="description"
+                                  name="description"
+                                  rows="4"
+                                  placeholder="Add task details, scope, and acceptance notes...">{{ task.description if task else '' }}</textarea>
+
+                        <div class="form-row">
+                            <div class="form-half">
+                                <label for="status">Status</label>
+                                <select id="status" name="status" data-current="{{ task.status if task else 'To Do' }}">
+                                    <option value="To Do">To Do</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Done">Done</option>
+                                </select>
+                            </div>
+
+                            <div class="form-half">
+                                <label for="due_date">Due date</label>
+                                <input type="date"
+                                       id="due_date"
+                                       name="due_date"
+                                       value="{{ task.due_date if task else '' }}" />
+                            </div>
+                        </div>
+                        {% else %}
+                        <p><strong>Description:</strong> {{ task.description or "No description provided." }}</p>
+                        <p class="task-meta"><strong>Status:</strong> {{ task.status }}</p>
+                        <p class="task-meta"><strong>Due Date:</strong> {{ task.due_date or "No deadline" }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-col">
+                        {% if is_admin %}
+                        <label for="assigned_to">Assign to team member</label>
+                        <select id="assigned_to" name="assigned_to" data-current="{{ task.assigned_to if task else '' }}">
+                            <option value="">Unassigned</option>
+                            {% for member in members %}
+                            <option value="{{ member.username }}">{{ member.username }} ({{ member.google_email }})</option>
+                            {% endfor %}
+                        </select>
+
+                        <label>Attachments</label>
+                        <div class="checkbox-line">
+                            <input type="checkbox"
+                                   id="files_enabled"
+                                   name="files_enabled"
+                                   data-checked="{{ '1' if task and task.files_enabled else '0' }}" />
+                            <label for="files_enabled">Allow team members to add files</label>
+                        </div>
+                        {% else %}
+                        <p class="task-meta"><strong>Assigned To:</strong> {{ task.assigned_to or "Unassigned" }}</p>
+                        <p class="task-meta">
+                            <strong>Attachments:</strong>
+                            {% if task and task.files_enabled %}Allowed by Admin{% else %}Not allowed by Admin{% endif %}
+                        </p>
+                        {% endif %}
+
+                        {% if is_admin or (task and task.files_enabled) %}
+                        <div class="upload-box">
+                            <p><strong>Drop files here or choose files</strong></p>
+
+                            <input type="file"
+                                   id="task_files"
+                                   name="task_files"
+                                   accept=".pdf,.txt,.png,.jpg,.jpeg"
+                                   multiple />
+
+                            <p class="upload-note">
+                                Accepted: PDF, TXT, PNG, JPG, JPEG
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
-              {% else %}
-                <p class="task-meta"><strong>Assigned To:</strong> {{ task.assigned_to or "Unassigned" }}</p>
-                <p class="task-meta">
-                  <strong>Attachments:</strong>
-                  {% if task and task.files_enabled %}Allowed by Admin{% else %}Not allowed by Admin{% endif %}
-                </p>
-              {% endif %}
 
-              {% if is_admin or (task and task.files_enabled) %}
-                <div class="upload-box">
-                  <p><strong>Drop files here or choose files</strong></p>
+                <div class="modal-footer">
+                    <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}" class="btn-cancel">Back to Board</a>
 
-                  <input
-                    type="file"
-                    id="task_files"
-                    name="task_files"
-                    accept=".pdf,.txt,.png,.jpg,.jpeg"
-                    multiple
-                  />
-
-                  <p class="upload-note">
-                    Accepted: PDF, TXT, PNG, JPG, JPEG
-                  </p>
+                    {% if is_admin %}
+                    <button type="submit" class="btn-primary">Save Task</button>
+                    {% elif task and task.files_enabled %}
+                    <button type="submit" class="btn-primary">Upload Files</button>
+                    {% endif %}
                 </div>
-              {% endif %}
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <a href="{{ url_for('board.show_board', project_id=project.project_id if project else None) }}" class="btn-cancel">Back to Board</a>
-
-            {% if is_admin %}
-              <button type="submit" class="btn-primary">Save Task</button>
-            {% elif task and task.files_enabled %}
-              <button type="submit" class="btn-primary">Upload Files</button>
-            {% endif %}
-          </div>
-        </form>
-
-        {% if task_files %}
-          <div style="margin-top: 16px;">
-            <strong>Attached Files:</strong>
-            <ul>
-              {% for f in task_files %}
-                <li>
-                  <a href="{{ url_for('task.download_task_file', stored_name=f.stored_name) }}">
-                    {{ f.original_name }}
-                  </a>
-
-                  <small>(by {{ f.uploaded_by_name }})</small>
-
-                  <form
-                    method="POST"
-                    action="{{ url_for('task.delete_task_file', file_id=f.file_id) }}"
-                    style="display: inline;"
-                  >
-                    <button type="submit">Delete</button>
-                  </form>
-                </li>
-              {% endfor %}
-            </ul>
-          </div>
-        {% endif %}
-
-        {% if task %}
-          <div class="comments-section">
-            <h3>Comments</h3>
-
-            {% for comment in comments %}
-              <div class="comment">
-                <p>{{ comment.content }}</p>
-                <small>{{ comment.timestamp }}</small>
-              </div>
-            {% endfor %}
-
-            <form method="POST" action="{{ url_for('task.add_comment', task_id=task.task_id) }}">
-              <label for="comment">Add a comment</label>
-              <textarea
-                id="comment"
-                name="content"
-                placeholder="Write your comment..."
-                required
-              ></textarea>
-
-              <button type="submit">Post Comment</button>
             </form>
-          </div>
-        {% endif %}
 
-        {% if is_admin and task %}
-          <form
-            method="POST"
-            action="{{ url_for('task.delete_task', task_id=task.task_id) }}"
-            style="margin-top: 12px;"
-            onsubmit="return confirm('Delete this task permanently?');"
-          >
-            <button type="submit" class="btn-small">Delete Task</button>
-          </form>
-        {% endif %}
-      </section>
+            {% if task_files %}
+            <div style="margin-top: 16px;">
+                <strong>Attached Files:</strong>
+                <ul>
+                    {% for f in task_files %}
+                    <li>
+                        <a href="{{ url_for('task.download_task_file', stored_name=f.stored_name) }}">
+                            {{ f.original_name }}
+                        </a>
+
+                        <small>(by {{ f.uploaded_by_name }})</small>
+
+                        {% if is_admin or f.uploaded_by == current_user_id %}
+                        <form method="POST"
+                              action="{{ url_for('task.delete_task_file', file_id=f.file_id) }}"
+                              style="display: inline;">
+                            <button type="submit">Delete</button>
+                        </form>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if task %}
+            <div class="comments-section">
+                <h3>Comments</h3>
+
+                {% for comment in comments %}
+                <div class="comment">
+                    <p>{{ comment.content }}</p>
+                    <small>{{ comment.timestamp }}</small>
+                </div>
+                {% endfor %}
+
+                <form method="POST" action="{{ url_for('task.add_comment', task_id=task.task_id) }}">
+                    <label for="comment">Add a comment</label>
+                    <textarea id="comment"
+                              name="content"
+                              placeholder="Write your comment..."
+                              required></textarea>
+
+                    <button type="submit">Post Comment</button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if is_admin and task %}
+            <form method="POST"
+                  action="{{ url_for('task.delete_task', task_id=task.task_id) }}"
+                  style="margin-top: 12px;"
+                  onsubmit="return confirm('Delete this task permanently?');">
+                <button type="submit" class="btn-small">Delete Task</button>
+            </form>
+            {% endif %}
+        </section>
     </main>
 
     <script>
-      (function () {
+        (function () {
         const statusSelect = document.getElementById("status");
         if (statusSelect && statusSelect.dataset.current) {
-          statusSelect.value = statusSelect.dataset.current;
+        statusSelect.value = statusSelect.dataset.current;
         }
 
         const assigneeSelect = document.getElementById("assigned_to");
         if (assigneeSelect && assigneeSelect.dataset.current) {
-          assigneeSelect.value = assigneeSelect.dataset.current;
+        assigneeSelect.value = assigneeSelect.dataset.current;
         }
 
         const filesCheckbox = document.getElementById("files_enabled");
         if (filesCheckbox) {
-          filesCheckbox.checked = filesCheckbox.dataset.checked === "1";
+        filesCheckbox.checked = filesCheckbox.dataset.checked === "1";
         }
-      })();
+        })();
     </script>
-  </body>
+</body>
 </html>
+
