@@ -91,3 +91,21 @@ def test_create_task_with_file_upload_route(mock_access, mock_get_proj, mock_mem
     )
     assert response.status_code == 302
     assert mock_save.called
+
+def test_notifications_page_requires_login(client):
+    response = client.get("/notifications/")
+    assert response.status_code == 302
+
+
+def test_notifications_page_loads_for_logged_user(client):
+    _login(client)
+
+    with patch("controllers.notification_controller.Notification.create_due_today_reminders") as reminders, \
+         patch("controllers.notification_controller.Notification.get_for_user", return_value=[]) as get_notifications, \
+         patch("controllers.notification_controller.render_template", return_value="Notifications"):
+
+        response = client.get("/notifications/")
+
+        assert response.status_code == 200
+        reminders.assert_called_once_with(1)
+        get_notifications.assert_called_once_with(1)
